@@ -45,3 +45,22 @@ def test_phr350_case_remap_applied():
         assert r['phrCaseId'] == 'phr_' + remap[src]
         assert ('case:' + r['phrCaseId']) in r['tags']
         assert sum(1 for t in r['tags'] if t.startswith('case:')) == 1
+
+
+def test_sqa_100_file_loads_with_host_keys():
+    """SQA 심화 100문항 — 일반 상담(케이스 연결 없음), id 는 SQA-001~SQA-100."""
+    rows = seed.load(os.path.join(ROOT, 'scripts', 'scenarios_sqa_100.json'))
+    assert len(rows) == 100
+    assert [r['id'] for r in rows] == [f'SQA-{i:03d}' for i in range(1, 101)]
+    assert len({r['prompt'] for r in rows}) == 100
+    assert {r['category'] for r in rows} == {'sqa'}
+    assert not any(r.get('phrCaseId') for r in rows)
+    assert all(isinstance(r['shouldRefuse'], bool) and r['enabled'] is True for r in rows)
+    assert all(set(r) <= seed.ALLOWED for r in rows)
+
+
+def test_sqa_category_listed_by_default():
+    """관리 화면 카테고리 목록은 저장본 + 기본값이다 — sqa 가 기본값에 있어야 화면에 보인다."""
+    import db
+    cats = {c['id']: c for c in db._normalize_categories([{'id': 'general', 'name': '일반 건강 정보'}])}
+    assert cats['sqa']['prefix'] == 'SQA' and cats['sqa']['group'] == '일반'

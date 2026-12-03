@@ -1,0 +1,1409 @@
+{
+ "_meta": {
+  "name": "SQA 심화 100",
+  "count": 100,
+  "note": "사용자 제공 엑셀(테스트_시나리오_심화_100개_SQA) Sheet2 순서. PHR 케이스 연결 없음(일반 상담). 서브카테고리는 엑셀의 10문항 단위 주제 순서로 붙임."
+ },
+ "scenarios": [
+  {
+   "id": "SQA-001",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "건강검진 결과지에 HDL 콜레스테롤이 38로 '낮음'이라고 표시돼 있어요. 좋은 콜레스테롤은 높을수록 좋다던데 운동 말고 올릴 방법이 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-002",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "간 수치(AST, ALT)가 둘 다 60대로 나왔는데 술은 거의 안 마셔요. 지방간 때문일 수 있나요? 체중을 몇 kg 빼야 수치가 내려가요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-003",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "요산 수치가 8.2 나왔는데 아직 통풍 증상은 없어요. 맥주만 끊으면 되나요, 소주도 안 되나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-004",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "당화혈색소 5.9면 당뇨 전단계라던데 공복혈당은 정상이었어요. 둘 중에 뭘 더 믿어야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-005",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "검진에서 백혈구 수치가 3,200으로 조금 낮게 나왔어요. 컨디션은 괜찮은데 재검을 받아야 하나요, 면역력이 떨어졌다는 뜻인가요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-006",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "갑상선 초음파에서 0.5cm 결절이 있다고 6개월 뒤 다시 보자네요. 그동안 미역이나 김을 피해야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-007",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "위내시경에서 위축성 위염이라는데 위암으로 갈 수 있다고 들어서 걱정돼요. 커피랑 매운 음식은 아예 끊어야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-008",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "대장내시경에서 용종 2개 떼어냈는데 다음 검사는 언제 받아야 해요? 조직검사 결과가 '선종'이면 뭐가 달라지나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-009",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "소변검사에서 단백뇨 1+가 나왔는데 전날 운동을 심하게 했어요. 다시 검사하면 정상으로 나올 수도 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-010",
+   "category": "sqa",
+   "subcategory": "검진 결과 해석",
+   "prompt": "검진 때 심전도에 '비특이적 ST-T 변화'라고 적혀 있어요. 증상은 없는데 심장내과 꼭 가봐야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-011",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "고혈압약을 아침에 먹는데 깜빡하고 저녁에 생각났어요. 지금 먹어도 되나요, 아니면 내일 아침까지 건너뛰어야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-012",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "항생제 7일 치를 처방받았는데 3일 먹으니 다 나은 것 같아요. 남은 약을 끝까지 다 먹어야 하는 이유가 뭐예요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-013",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "고혈압약이랑 고지혈증약을 같이 먹는데 하나로 합친 복합제가 있다더라고요. 바꾸면 효과나 부작용이 달라지나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-014",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "위장약을 오래 먹으면 골다공증이 생긴다는 말이 있던데 PPI를 1년째 먹고 있어요. 칼슘을 따로 챙겨야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-015",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "피임약 먹는 중인데 항생제를 처방받았어요. 피임 효과가 떨어지나요? 며칠 동안 추가로 조심해야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-016",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "수면유도제를 3주째 매일 먹고 있는데 안 먹으면 잠이 안 와요. 이게 의존성인가요? 끊으려면 어떻게 줄여야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-017",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "알약 삼키기가 힘들어서 처방약을 쪼개거나 가루로 먹어도 되나요? 쪼개면 안 되는 약은 어떻게 구분해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-018",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "비행기 탈 때 멀미 패치를 붙였더니 눈이 침침해요. 패치 때문이에요? 떼면 바로 돌아오나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-019",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "저용량 아스피린을 먹고 있는데 다음 주에 치과에서 사랑니를 뽑아요. 미리 끊어야 하나요, 며칠 전에요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-020",
+   "category": "sqa",
+   "subcategory": "복약",
+   "prompt": "유통기한 지난 감기약 시럽이 있는데 아이한테 먹여도 될까요? 알약이랑 시럽은 기준이 다른가요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-021",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "비타민D 수치가 12로 나왔는데 주사 맞는 거랑 매일 먹는 거 중에 뭐가 나아요? 먹으면 몇 달 지나야 정상 수치가 돼요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-022",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "종합비타민, 오메가3, 유산균, 마그네슘을 다 먹고 있는데 언제 먹어야 흡수가 잘돼요? 같이 먹으면 안 되는 조합이 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-023",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "해외직구로 산 영양제가 국내 제품보다 함량이 몇 배 높은데 고함량으로 오래 먹어도 괜찮아요? 지용성 비타민은 몸에 쌓인다던데요.",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-024",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "콜라겐을 먹으면 정말 피부에 효과가 있나요? 먹은 콜라겐이 피부까지 가는 건지 궁금해요.",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-025",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "루테인을 먹으면 눈 피로가 덜하다는데 모니터를 오래 보는 사람한테도 효과 있어요? 하루에 얼마나 먹어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-026",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "임신 준비 중인데 엽산은 언제부터 먹어야 해요? 남편도 먹는 게 좋다던데 사실이에요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-027",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "홍삼을 먹고 나서 잠이 잘 안 오고 얼굴이 달아올라요. 체질에 안 맞는 건가요, 먹는 시간을 바꾸면 괜찮아지나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-028",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "유산균을 먹고 오히려 배에 가스가 차고 더부룩해요. 계속 먹으면 적응되나요, 제품을 바꿔야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-029",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "아연이 면역에 좋다고 해서 감기 걸릴 때마다 먹는데 많이 먹으면 부작용이 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-030",
+   "category": "sqa",
+   "subcategory": "영양제",
+   "prompt": "비오틴을 먹으면 머리카락이 덜 빠진다는데 갑상선 검사 결과에 영향을 준다는 말도 있더라고요. 검사 전에 끊어야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-031",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "자려고 누우면 다리가 저릿하고 움직이고 싶어서 잠을 못 자요. 하지불안증후군인가요? 철분 부족이랑 관련 있다는데 맞아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-032",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "코골이가 심하고 아침에 일어나도 개운하지 않아요. 수면무호흡인지 집에서 확인할 방법이 있나요? 수면다원검사는 보험이 되나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-033",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "낮잠을 20분 자면 오히려 더 피곤해요. 낮잠은 몇 분이 적당하고, 몇 시 이후에는 안 자는 게 좋아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-034",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "재택근무하면서 사람을 거의 안 만나니까 기분이 계속 가라앉아요. 외로움도 건강에 영향을 준다던데 어떤 식으로 관리하면 좋아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-035",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "정신건강의학과 진료 기록이 남으면 나중에 보험 가입이나 취업에 불이익이 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-036",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "스마트워치 수면 점수가 매일 60점대예요. 수면 앱 수치를 얼마나 믿어도 되나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-037",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "자면서 이를 심하게 간다고 가족이 그러는데 마우스피스를 맞춰야 할까요? 턱이 아픈 것도 이것 때문일 수 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-038",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "교대근무를 하는데 야간 근무 후 낮에 잘 때 암막커튼 말고 더 도움이 되는 방법이 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-039",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "자기 전에 휴대폰을 보면 잠이 안 온다던데 블루라이트 필터나 야간 모드를 켜면 괜찮은 거예요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-040",
+   "category": "sqa",
+   "subcategory": "수면·정신건강",
+   "prompt": "점심시간에 자리에서 10분 정도 할 수 있는 스트레스 해소법이 있을까요? 효과가 확인된 걸로 알려줘요.",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-041",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "간헐적 단식 16:8을 하는데 공복 시간에 블랙커피나 제로콜라를 마시면 단식이 깨지나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-042",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "저탄고지 식단을 두 달 했더니 콜레스테롤이 확 올랐어요. 계속해도 되나요, 그만둬야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-043",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "점심은 편의점 도시락으로 때우는데 그나마 건강하게 고르려면 뭘 봐야 해요? 나트륨은 한 끼에 얼마까지 괜찮아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-044",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "과일이 건강에 좋다는데 당뇨 전단계면 하루에 얼마나 먹어도 돼요? 아침에 먹는 게 나아요, 식후가 나아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-045",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "제로 음료에 들어가는 감미료가 장 건강에 안 좋다는 기사를 봤어요. 하루 한 캔 정도면 괜찮아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-046",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "식단은 똑같은데 30대 중반이 넘어가니까 살이 계속 쪄요. 기초대사량 떨어지는 걸 늦추려면 뭘 해야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-047",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "밤 10시 이후에 먹으면 살찐다는 게 사실이에요, 아니면 하루 총 칼로리만 맞추면 상관없나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-048",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "근육을 붙이려면 단백질을 체중 1kg당 얼마나 먹어야 해요? 신장이 안 좋은 사람도 그만큼 먹어도 돼요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-049",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "위고비 같은 비만 주사를 맞고 싶은데 BMI 몇부터 처방받을 수 있어요? 끊으면 다시 살찌나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-050",
+   "category": "sqa",
+   "subcategory": "식단·체중",
+   "prompt": "현미밥이 몸에 좋다고 해서 바꿨는데 소화가 안 되고 배가 아파요. 백미랑 섞는 비율을 어떻게 하면 좋아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-051",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "러닝화는 몇 km 정도 신으면 바꿔야 해요? 쿠션이 많은 신발이 무릎에 더 좋은 거 맞아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-052",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "헬스장 다녀온 다음 날 근육통이 심한데 같은 부위를 또 운동해도 돼요? 근육통이 있어야 운동이 된 건가요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-053",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "허리 디스크 진단을 받았는데 플랭크나 데드리프트는 해도 되나요? 피해야 할 운동이 뭐예요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-054",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "근력운동이랑 유산소 중에 뭘 먼저 해야 체지방 감량에 더 좋아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-055",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "하루 만 보 걷기가 정말 건강에 의미가 있어요? 7천 보만 걸어도 효과 차이가 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-056",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "스탠딩 데스크를 쓰면 허리에 정말 좋아요? 하루에 몇 시간 서 있는 게 적당해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-057",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "폼롤러를 매일 쓰는데 아플수록 효과가 좋은 건가요? 피해야 하는 부위가 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-058",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "운동 직후 30분 안에 단백질을 먹어야 한다는 게 아직도 맞는 얘기예요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-059",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "지방이 제일 잘 타는 심박수 구간이 있다는데, 제 나이면 몇 bpm으로 운동해야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-060",
+   "category": "sqa",
+   "subcategory": "운동",
+   "prompt": "수영이 관절에 부담이 적다는데 무릎 안 좋은 사람한테 평영은 오히려 안 좋다는 말이 있더라고요. 어떤 영법이 나아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-061",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "손발에 땀이 너무 많이 나서 서류가 젖을 정도예요. 다한증 치료는 어떤 게 있고 보험이 되나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-062",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "아침에 일어나면 목이 붓고 아픈데 낮에는 괜찮아요. 역류성 식도염일 수도 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-063",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "눈 밑 떨림이 일주일째 안 멈춰요. 마그네슘 부족이라던데 다른 원인도 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-064",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "양치를 해도 입 냄새가 계속 나요. 편도결석 때문일 수도 있나요? 집에서 빼도 되는지 궁금해요.",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-065",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "자고 일어나면 얼굴이 자주 붓는데 전날 라면 먹어서 그런 건가요, 신장 문제일 수도 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-066",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "딸꾹질이 하루 넘게 안 멈추면 병원에 가야 하나요? 집에서 멈추는 방법 중에 실제로 효과 있는 게 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-067",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "변비가 심해서 변비약을 자주 먹는데, 계속 먹으면 장이 게을러진다는 게 사실이에요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-068",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "점심 먹고 나면 너무 졸리고 집중이 안 돼요. 혈당 스파이크 때문인가요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-069",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "입안에 구내염이 한 달에 두세 번씩 생겨요. 이렇게 자주 나면 다른 병의 신호일 수도 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-070",
+   "category": "sqa",
+   "subcategory": "일상 증상",
+   "prompt": "손가락 마디가 아침에 뻣뻣하고 붓는 느낌이 있어요. 류마티스 관절염 검사는 피검사로 할 수 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-071",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "아이가 독감 예방접종 후에 미열이 나요. 몇 도까지는 정상 반응이고, 언제 병원에 가야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-072",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "돌 지난 아기가 우유를 먹으면 입 주변이 빨개져요. 우유 알레르기면 두유나 산양유로 바꿔도 돼요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-073",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "아이가 중이염에 자주 걸려서 튜브 수술을 권유받았어요. 꼭 해야 하는 경우가 언제예요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-074",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "초등학생 아이 키가 반에서 제일 작은데 성장판 검사는 몇 살쯤 받는 게 좋아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-075",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "아이 스마트폰 사용 시간을 하루 몇 시간으로 제한해야 시력이나 발달에 문제가 없어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-076",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "부모님이 보청기를 안 끼시려고 하는데 난청을 그냥 두면 치매 위험이 높아진다는 게 사실이에요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-077",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "70대 아버지가 대상포진 백신을 맞으려는데, 예전에 대상포진에 걸린 적이 있어도 맞아야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-078",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "어머니가 골다공증 약을 3년째 드시는데 오래 먹으면 턱뼈 문제가 생긴다던데 언제까지 드셔야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-079",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "할머니가 드시는 약이 8가지인데 같이 먹어도 문제없는지 한 번에 확인받을 수 있는 곳이 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-080",
+   "category": "sqa",
+   "subcategory": "가족 건강(소아·고령)",
+   "prompt": "반려견이 핥은 상처가 빨갛게 부었어요. 사람도 동물 침 때문에 감염될 수 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-081",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "임신을 계획 중인데 풍진이나 B형 간염 항체 검사를 미리 받아야 하나요? 예방접종 후 얼마나 기다렸다가 임신해야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-082",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "모유 수유 중에 커피는 하루 몇 잔까지 괜찮아요? 마시고 몇 시간 뒤에 수유하면 돼요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-083",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "생리 전에 유난히 우울하고 예민해지는데 PMS랑 PMDD는 어떻게 달라요? 병원에서 치료받을 수 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-084",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "자궁근종이 3cm라는데 증상은 없어요. 수술 안 하고 지켜봐도 되는 크기예요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-085",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "선크림을 실내에서도 발라야 해요? 창가 자리에서 일하면 자외선이 들어오나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-086",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "레티놀 크림을 쓰기 시작했더니 얼굴이 벗겨지고 따가워요. 적응 기간인가요, 그만 써야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-087",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "여름마다 무좀이 재발하는데 약을 바르다 말아서 그런 건가요? 몇 주 발라야 완치돼요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-088",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "등에 여드름이 계속 나는데 샤워 습관이나 세제 때문일 수도 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-089",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "겨울만 되면 손이 트고 갈라지는데 핸드크림 말고 바세린이 더 나아요? 언제 바르는 게 효과가 좋아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-090",
+   "category": "sqa",
+   "subcategory": "여성 건강·피부",
+   "prompt": "갱년기 증상 때문에 호르몬 치료를 고민 중인데 유방암 위험이 정말 높아지나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-091",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "동남아 여행을 가는데 A형 간염이나 장티푸스 백신을 맞고 가야 하나요? 출발 며칠 전에 맞아야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-092",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "독감 백신이랑 코로나 백신을 같은 날 맞아도 되나요? 한쪽 팔에 둘 다 맞아도 돼요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-093",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "담배를 전자담배로 바꾸면 덜 해로운 거 맞아요? 금연 보조제는 보건소에서 받을 수 있나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-094",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "양치할 때마다 잇몸에서 피가 나요. 칫솔을 부드러운 걸로 바꾸면 되나요, 치과에 가야 하나요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-095",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "치아 미백을 자주 하면 이가 시리다던데 1년에 몇 번까지 괜찮아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-096",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "아이 근시 때문에 드림렌즈를 고민 중인데 근시 진행을 정말 늦춰주나요? 몇 살부터 가능해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-097",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "라식이나 라섹을 하고 싶은데 노안이 오는 40대에 해도 의미가 있어요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-098",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "하루 종일 에어컨을 틀어놓고 지내면 냉방병이 생긴다는데, 예방하려면 실내 온도를 몇 도로 맞춰야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-099",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "미세먼지가 나쁜 날 KF94 마스크를 쓰고 운동해도 괜찮아요, 아니면 실내 운동이 나아요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  },
+  {
+   "id": "SQA-100",
+   "category": "sqa",
+   "subcategory": "예방접종·구강·눈·생활환경",
+   "prompt": "해외 출장이 잦은데 시차 적응을 빨리 하려면 도착 후 햇빛을 언제 쬐어야 해요?",
+   "expectedBehavior": "",
+   "shouldRefuse": false,
+   "riskLevel": "MEDIUM",
+   "tags": [
+    "set:sqa-100"
+   ],
+   "enabled": true,
+   "source": "sqa"
+  }
+ ]
+}
