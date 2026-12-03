@@ -1144,7 +1144,7 @@ SCREENS.chat = function () {
   const cnt = cur.counts || {};
   const h = `<div class="chat">
     <div class="apphead"><button class="back" onclick="back()">&#8249;</button>
-      <div class="ttl">AI 건강상담<small>내 건강기록 기반 · ${esc(chatEnv().toUpperCase())}</small></div><span class="sp"></span></div>
+      <div class="ttl"></div><span class="sp"></span></div>
     <div class="ctx">&#128274; <span><b>${esc(cur.caseNo)}</b>${who ? ' · ' + esc(who) : ''} · 검진 ${(cnt.general||0)+(cnt.cancer||0)+(cnt.oral||0)}건 · 처방 ${cnt.prescription||0}건</span><span class="pill">PHR 연동됨</span></div>
     <div class="msgs" id="chatMsgs"></div>
     <div class="inbar">
@@ -1191,8 +1191,9 @@ function renderChatMsgs() {
       ${m.streaming ? `<div class="prog" id="chatProg" style="${m.progress ? '' : 'display:none'}">${esc(m.progress || '')}</div>` : ''}
       ${!m.streaming && m.meta ? `<div class="meta">${esc(m.meta)}</div>` : ''}
       </div></div>`;
-    if (!m.streaming && m.followUps && m.followUps.length && i === chat.msgs.length - 1) {
-      h += '<div class="chips">' + m.followUps.slice(0, 3).map(q => `<button class="chip" onclick="sendChat(${JSON.stringify(String(q)).replace(/"/g,'&quot;')})">${esc(q)}</button>`).join('') + '</div>';
+    if (!m.streaming && i === chat.msgs.length - 1) {
+      const qs = followUpTexts(m.followUps).slice(0, 3);
+      if (qs.length) h += '<div class="chips">' + qs.map((q, k) => `<button class="chip" onclick="sendFollowUp(${i},${k})">${esc(q)}</button>`).join('') + '</div>';
     }
   });
   box.innerHTML = h;
@@ -1200,6 +1201,23 @@ function renderChatMsgs() {
   box.scrollTop = box.scrollHeight;
   const btn = document.getElementById('chatSend');
   if (btn) { btn.classList.toggle('stop', chat.loading); btn.innerHTML = chat.loading ? '&#9632;' : '&#10148;'; btn.title = chat.loading ? '중지' : '보내기'; }
+}
+// 후속 질문 — SKIX 는 follow_ups 를 { query: '...' } 객체 배열로 준다(문자열 배열일 때도 받는다).
+// 글자를 꺼낼 수 없는 항목은 버린다(객체를 그대로 찍으면 "[object Object]" 가 된다).
+function followUpTexts(list) {
+  return (Array.isArray(list) ? list : []).map(f => {
+    if (typeof f === 'string') return f.trim();
+    if (f && typeof f === 'object') {
+      const t = f.query || f.question || f.text || f.title;
+      return typeof t === 'string' ? t.trim() : '';
+    }
+    return '';
+  }).filter(Boolean);
+}
+function sendFollowUp(msgIdx, k) {
+  const m = chat.msgs[msgIdx];
+  const q = m ? followUpTexts(m.followUps)[k] : '';
+  if (q) sendChat(q);
 }
 // 답변 속 참조 번호를 출처 링크로 — SKIX 는 [문서:문단] 꼴([9:1]), 간혹 [9] 꼴을 쓴다.
 // 출처는 INFO.search_results / PROGRESS.result_items 에서 받은 목록(sources)이며 번호는 1부터.
