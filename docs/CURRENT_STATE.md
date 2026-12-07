@@ -60,7 +60,7 @@
 
 ## 기능 활성 상태
 - ✅ Magic Link 임시 로그인 (admin → 사용자)
-- ✅ 권한 관리 (advisor / tester / admin + 11 세부 권한)
+- ✅ 권한 관리 (advisor / tester / admin + 10 세부 권한)
 - ✅ Chat Arena (A/B 비교)
 - ✅ 컴플라이언스 평가 (LLM gpt-5.4)
 - ⛔ 문진 평가 (5축 100점) — 2026-12-07 폐지(호출·화면·API·기준 관리 페이지 제거, 저장된 값과 DB 열은 유지)
