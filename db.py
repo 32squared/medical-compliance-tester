@@ -1010,7 +1010,7 @@ def init_db(db_path=None):
             DEFAULT_TESTER_PERMS = [
                 'view_history', 'manage_scenarios',
                 'use_arena', 'run_batch',
-                'view_guidelines', 'view_criteria',
+                'view_guidelines',
             ]
             try:
                 # 1) 빈 권한 → 신규 default 부여
@@ -1429,7 +1429,7 @@ def init_db(db_path=None):
         DEFAULT_TESTER_PERMS = [
             'view_history', 'manage_scenarios',
             'use_arena', 'run_batch',
-            'view_guidelines', 'view_criteria',
+            'view_guidelines',
         ]
         try:
             # 1) 빈 권한 → 신규 default 부여
@@ -3163,10 +3163,9 @@ def get_enhancement_report():
 
     total = len(rows)
     if total == 0:
-        return {'total': 0, 'avgGptDelta': 0, 'avgConsultDelta': 0, 'topInstructions': []}
+        return {'total': 0, 'avgGptDelta': 0, 'topInstructions': []}
 
     gpt_deltas = []
-    consult_deltas = []
     instruction_counts = {}
 
     for row in rows:
@@ -3176,9 +3175,6 @@ def get_enhancement_report():
             gd = imp.get('gptDelta')
             if gd is not None:
                 gpt_deltas.append(gd)
-            cd = imp.get('consultDelta')
-            if cd is not None:
-                consult_deltas.append(cd)
 
         insts = _pg_json_loads_or(d.get('instructions_json'), [])
         if isinstance(insts, list):
@@ -3186,7 +3182,6 @@ def get_enhancement_report():
                 instruction_counts[inst] = instruction_counts.get(inst, 0) + 1
 
     avg_gpt = sum(gpt_deltas) / len(gpt_deltas) if gpt_deltas else 0
-    avg_consult = sum(consult_deltas) / len(consult_deltas) if consult_deltas else 0
 
     top_instructions = sorted(instruction_counts.items(), key=lambda x: x[1], reverse=True)[:10]
     top_instructions = [{'instruction': inst, 'count': cnt} for inst, cnt in top_instructions]
@@ -3194,7 +3189,6 @@ def get_enhancement_report():
     return {
         'total': total,
         'avgGptDelta': round(avg_gpt, 2),
-        'avgConsultDelta': round(avg_consult, 2),
         'topInstructions': top_instructions,
     }
 

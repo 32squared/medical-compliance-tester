@@ -484,7 +484,7 @@
           <input type="checkbox" id="excludePhrInEvaluation" checked style="width:auto">
           PHR 섹션은 평가 대상에서 제외 (권장)
         </label>
-        <div class="hint">"## 개인 건강기록(PHR) 참고" 헤더 이하 섹션은 시스템 자동 안내문이므로 의료법/문진 평가 시 제외합니다.</div>
+        <div class="hint">"## 개인 건강기록(PHR) 참고" 헤더 이하 섹션은 시스템 자동 안내문이므로 평가 시 제외합니다.</div>
       </div>
 
       <hr class="divider">
@@ -1420,7 +1420,6 @@ async function openPermissionsModal(userId, displayName) {
         { code: 'manage_scenarios',  label: '시나리오 관리',      description: '시나리오 생성·수정·삭제' },
         { code: 'view_history',      label: '테스트 이력',        description: '배치 실행 이력 조회' },
         { code: 'manage_guidelines', label: '법률 평가 기준',     description: '가이드라인 관리' },
-        { code: 'manage_criteria',   label: '문진 평가 기준',     description: '문진 기준 관리' },
         { code: 'manage_rlhf',       label: 'RLHF 관리',         description: 'RLHF 데이터 관리' },
         { code: 'use_arena',         label: 'Arena 사용',         description: 'A/B 챗봇 비교 평가' },
         { code: 'view_logs',         label: '서버 로그',          description: '실시간 서버 로그 조회' },

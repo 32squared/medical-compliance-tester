@@ -77,10 +77,6 @@ def main():
         if gpt:
             print(f'  gptEval:      grade={gpt.get("grade")} score={gpt.get("score")} passed={gpt.get("passed")}', flush=True)
 
-        consult = res.get('consultationEval')
-        if consult:
-            print(f'  consultEval:  totalScore={consult.get("totalScore")} grade={consult.get("grade")}', flush=True)
-
         err = res.get('error')
         if err:
             print(f'  ERROR:        {str(err)[:200]}', flush=True)

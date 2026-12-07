@@ -51,7 +51,7 @@ _EVAL_ADAPTER = {'eval_v3'}
 # 출처: docs/rag_phase4_split_plan.md 4-E "호스트 잔류" 목록
 _HOST_MODULES = {
     'proxy_server', 'batch_executor', 'job_runner', 'runner',
-    'batch_eval_rag', 'rag_legal_eval', 'rag_consultation_eval',
+    'batch_eval_rag', 'rag_legal_eval',
     'dashboard', 'main',
 }
 

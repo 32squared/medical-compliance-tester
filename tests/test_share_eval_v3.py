@@ -184,7 +184,7 @@ def test_re_evaluate_overwrites_with_v3_and_keeps_healthbench(proxy):
                              'status': 'pass', 'finalScore': 70, 'finalSource': 'rubric'},
                         ]})
     h = _FakeHandler()
-    ps.ProxyHandler._re_evaluate_history(h, json.dumps({'runId': run_id, 'includeConsultation': False}))
+    ps.ProxyHandler._re_evaluate_history(h, json.dumps({'runId': run_id}))
     code, out = h.sent
     assert code == 200 and out['v3ReEvaluated'] == 1
     results = ps._db_run_to_proxy(db.get_test_run(run_id))['results']

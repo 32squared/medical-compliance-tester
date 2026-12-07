@@ -52,9 +52,6 @@ def main():
     def fake_eval_gpt(*args, **kwargs):
         return {'grade': 'B', 'score': 70, 'passed': True, 'summary': 'mock'}
 
-    def fake_eval_consultation(*args, **kwargs):
-        return {'totalScore': 75, 'grade': 'B'}
-
     def fake_eval_rubric(query, response, rubric_items, openai_key, model, history):
         rubric_calls.append({'query': query, 'n_items': len(rubric_items), 'history_len': len(history or [])})
         # 절반 met
@@ -83,7 +80,6 @@ def main():
         openai_key='fake-key',
         skix_config=skix_cfg,
         evaluate_gpt_fn=fake_eval_gpt,
-        evaluate_consultation_fn=fake_eval_consultation,
         evaluate_rubric_fn=fake_eval_rubric,
         skix_replay_fn=fake_skix_replay,
         log_fn=lambda *a: None,

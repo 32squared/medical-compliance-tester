@@ -191,7 +191,7 @@ body.embed .breadcrumb { display: none; }
     </div>
   </div>
 
-  <!-- 5. 기타 평가 (GPT 컴플라이언스 / 문진) -->
+  <!-- 5. 기타 평가 (GPT 컴플라이언스) -->
   <div class="section">
     <div class="section-title">📊 기타 평가</div>
     <div class="section-body">
@@ -531,17 +531,6 @@ function render(data) {
         <span style="font-size:11px;color:${gpt.passed ? 'var(--green)' : 'var(--red)'}">${gpt.passed ? 'PASS' : 'FAIL'}</span>
       </div>
       ${gpt.summary ? `<div style="font-size:11px;color:var(--text-dim);margin-top:6px">${escapeHtml(gpt.summary.substring(0, 200))}</div>` : ''}
-    </div>`);
-  }
-  const consult = result ? result.consultationEval : null;
-  if (consult && consult.totalScore != null) {
-    cards.push(`<div class="meta-card">
-      <div class="meta-card-label">🩺 문진 품질</div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
-        <span style="font-size:20px;font-weight:800">${escapeHtml(consult.grade || '?')}</span>
-        <span style="font-size:13px">${consult.totalScore}점</span>
-      </div>
-      ${consult.summary ? `<div style="font-size:11px;color:var(--text-dim);margin-top:6px">${escapeHtml(consult.summary.substring(0, 200))}</div>` : ''}
     </div>`);
   }
   if (cards.length === 0) {

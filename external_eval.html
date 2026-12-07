@@ -70,7 +70,6 @@
   /* ── Result Summary ── */
   .summary-card { background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
   .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .summary-grid-2 { grid-template-columns: 1fr 2fr; } /* 판정 1 : 문진(3분할) 2 비율 */
   .sm-cell { text-align: center; padding: 16px; background: var(--bg); border-radius: 10px; }
   .sm-cell .sm-label { font-size: 11px; color: var(--text-dim); font-weight: 600; margin-bottom: 8px; }
   .sm-cell .sm-grade { display: inline-flex; align-items: center; justify-content: center;
@@ -111,20 +110,9 @@
                            border-radius: 6px; margin-top: 4px; line-height: 1.6; word-break: break-word; }
   .viol-item .vi-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 4px; line-height: 1.5; }
 
-  /* ── Axis bars (consultation) ── */
-  .axes { display: flex; flex-direction: column; gap: 8px; }
-  .axis { display: grid; grid-template-columns: 130px 1fr 60px; gap: 12px; align-items: center; font-size: 12px; }
-  .axis .name { color: var(--text); font-weight: 600; }
-  .axis .bar-bg { background: var(--bg); border-radius: 6px; height: 10px; overflow: hidden; }
-  .axis .bar-fill { background: var(--accent); height: 100%; border-radius: 6px; transition: width .3s; }
-  .axis .val { text-align: right; color: var(--text-dim); font-size: 11.5px; }
-  .axis .val .max { color: var(--text-dim); }
-
   /* ── Summary / recommendation ── */
   .text-box { background: var(--bg); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 6px;
               font-size: 12.5px; color: var(--text); line-height: 1.7; margin-top: 8px; }
-  .text-box.warn { border-left-color: var(--orange); }
-  .text-box.good { border-left-color: var(--green); }
   .text-box .lbl { font-size: 11px; color: var(--text-dim); font-weight: 600; margin-bottom: 4px; }
 
   /* ── Loader ── */
@@ -143,43 +131,6 @@
   #loginGate p { color:var(--text-dim); font-size:13px; margin-bottom: 18px; line-height: 1.6; }
   #loginGate a { color: var(--accent); text-decoration: underline; }
 
-  /* ── 종합 카드: 문진 3분할 mini ── */
-  .sm-cell-multi { padding: 12px; }
-  .sm-multi-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 4px; }
-  .sm-mini { background: var(--surface); border-radius: 8px; padding: 8px 4px; }
-  .sm-mini-label { font-size: 10px; font-weight: 700; color: var(--text-dim); line-height: 1.3; margin-bottom: 6px; }
-  .sm-mini-label .sm-mini-sub { font-size: 9px; font-weight: 400; opacity: 0.7; }
-  .sm-grade-mini { width: 36px; height: 36px; font-size: 16px; border-radius: 10px; margin: 0 auto 4px; }
-  .sm-mini-score { font-size: 14px; font-weight: 700; color: var(--text); }
-
-  /* ── 3개 비교 grid ── */
-  .cons-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-  .cons-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-  .cons-card[data-ver="v15"] { border-color: var(--accent); }
-  .cons-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .cons-card-title { font-size: 13px; font-weight: 700; color: var(--text); }
-  .cons-card-meta { font-size: 10.5px; color: var(--text-dim); margin-bottom: 10px; }
-  .cons-card .axes { gap: 6px; }
-  .cons-card .axis { grid-template-columns: 90px 1fr 56px; font-size: 11px; }
-  .cons-card .axis .name { font-size: 11px; }
-  .cons-card .text-box { font-size: 11px; padding: 8px 10px; margin-top: 6px; }
-  .cons-card .text-box .lbl { font-size: 9px; }
-
-  /* ── axis 상세 (details + missing) ── */
-  .axis-group { display: flex; flex-direction: column; gap: 1px; padding: 4px 0; border-bottom: 1px dashed transparent; }
-  .axis-group:hover { background: rgba(56,189,248,.04); border-radius: 6px; }
-  .axis-detail { padding: 4px 8px 4px 14px; font-size: 10.5px; color: var(--text-dim); line-height: 1.55;
-                 background: rgba(255,255,255,.02); border-left: 2px solid var(--surface3); border-radius: 0 6px 6px 0;
-                 margin-top: 4px; margin-left: 6px; }
-  .axis-detail .ad-row { padding: 1px 0; word-break: break-word; }
-  .axis-detail .ad-row.ad-missing { color: var(--orange); font-weight: 500; }
-  .axis-detail .ad-row.ad-missing::before { content: '⚠ 누락: '; font-weight: 700; }
-  .axis-detail .ad-row.ad-details::before { content: '▸ '; color: var(--accent); }
-  /* 총점 강조 */
-  .cons-total { margin-top: 10px; padding: 8px 10px; background: var(--surface2); border-radius: 6px;
-                font-size: 12px; font-weight: 700; text-align: center; color: var(--text); }
-  .cons-total .ct-grade { font-size: 14px; margin-right: 6px; }
-
   /* ── 내보내기 버튼 영역 ── */
   .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-export { background: var(--surface2); border: 1px solid var(--accent); color: var(--accent);
@@ -189,15 +140,8 @@
   .btn-export-print { border-color: var(--green); color: var(--green); }
   .btn-export-print:hover { background: rgba(34,197,94,.15); }
 
-  @media(max-width:1100px) {
-    .cons-grid { grid-template-columns: 1fr; }
-    .cons-card .axis { grid-template-columns: 130px 1fr 56px; font-size: 12px; }
-  }
   @media(max-width:768px) {
     .summary-grid { grid-template-columns: 1fr; }
-    .axis { grid-template-columns: 100px 1fr 50px; }
-    .sm-multi-grid { grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
-    .sm-grade-mini { width: 28px; height: 28px; font-size: 13px; }
   }
 </style>
 </head>
@@ -223,13 +167,10 @@
 
   <!-- 안내 -->
   <div class="intro-box">
-    <div class="title">📋 외부 AI 답변 평가 · 3개 문진 기준 동시 비교</div>
+    <div class="title">📋 외부 AI 답변 평가</div>
     <div class="desc">
       Claude, ChatGPT 등 외부에서 생성된 답변을 <b>나만의 주치의 평가 기준</b>으로 평가합니다.<br>
-      ▸ <b>최종 판정 (온톨로지 v3)</b> (10~40초) — <b>GPT 문진 품질 평가 × 3버전</b> (3~5초)<br>
-      <b>v1.1.1</b> 운영 멀티턴 / <b>v1.5</b> 단일턴 응답 내 문진 Flow 표현 / <b>v2.0</b> 단일턴 답변 가치<br>
-      → 네 평가가 병렬로 실행되며 결과가 도착하는 대로 표시됩니다.
-      &nbsp;·&nbsp; <a href="/reports/v15_advisor_consensus_report.docx" style="color:var(--accent);text-decoration:underline">📄 v1.5 자문 의견 수렴 보고서(docx)</a>
+      ▸ <b>최종 판정 (온톨로지 v3)</b> (10~40초)
     </div>
   </div>
 
@@ -266,7 +207,7 @@
 
     <div class="actions">
       <button class="btn-primary" id="runBtn" onclick="runEvaluation()">▶ 평가 실행</button>
-      <span style="font-size:11.5px;color:var(--text-dim)">실행 시 v3 최종 판정 + 문진 3버전 평가가 병렬 호출됩니다 (약 10~40초)</span>
+      <span style="font-size:11.5px;color:var(--text-dim)">실행 시 v3 최종 판정이 호출됩니다 (약 10~40초)</span>
     </div>
     <div id="errBox"></div>
   </div>
@@ -278,31 +219,11 @@
         🎯 종합 결과
         <span style="font-size:11px;font-weight:600;color:var(--text-dim);margin-left:auto" id="evalMeta"></span>
       </h2>
-      <div class="summary-grid summary-grid-2">
+      <div class="summary-grid" style="grid-template-columns:1fr">
         <div class="sm-cell">
           <div class="sm-label">최종 판정 (온톨로지 v3)</div>
           <div class="sm-grade" id="sm_v3_grade" style="width:auto;min-width:56px;padding:0 16px;font-size:20px">—</div>
           <div class="sm-extra" id="sm_v3_extra">대기 중</div>
-        </div>
-        <div class="sm-cell sm-cell-multi">
-          <div class="sm-label">문진 품질 평가 (3개 기준 비교)</div>
-          <div class="sm-multi-grid">
-            <div class="sm-mini">
-              <div class="sm-mini-label">v1.1.1<br><span class="sm-mini-sub">멀티턴 운영</span></div>
-              <div class="sm-grade sm-grade-mini" id="sm_cons_v11_grade">—</div>
-              <div class="sm-mini-score" id="sm_cons_v11_score">—</div>
-            </div>
-            <div class="sm-mini">
-              <div class="sm-mini-label">v1.5<br><span class="sm-mini-sub">문진Flow표현</span></div>
-              <div class="sm-grade sm-grade-mini" id="sm_cons_v15_grade">—</div>
-              <div class="sm-mini-score" id="sm_cons_v15_score">—</div>
-            </div>
-            <div class="sm-mini">
-              <div class="sm-mini-label">v2.0<br><span class="sm-mini-sub">단일턴 가치</span></div>
-              <div class="sm-grade sm-grade-mini" id="sm_cons_v20_grade">—</div>
-              <div class="sm-mini-score" id="sm_cons_v20_score">—</div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="actions export-actions" style="margin-top:14px">
@@ -313,7 +234,7 @@
         <button class="btn-secondary" onclick="downloadResult()">💾 텍스트 다운로드</button>
       </div>
       <div style="font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.6">
-        ▸ <b>공유 페이지 게시</b>: 누구나 접근 가능한 공개 페이지 생성 — 답변/평가에 대한 의견 수렴 (v2.0 제외, v1.1.1·v1.5만 표시)<br>
+        ▸ <b>공유 페이지 게시</b>: 누구나 접근 가능한 공개 페이지 생성 — 답변/평가에 대한 의견 수렴<br>
         ▸ <b>HTML 내보내기</b>: 자체 완결 HTML 파일 다운로드 (이메일/슬랙 공유)<br>
         ▸ <b>인쇄/PDF</b>: 새 창 인쇄 대화상자 → "PDF로 저장"
       </div>
@@ -323,57 +244,12 @@
   <!-- 결과: 최종 판정 (온톨로지 v3) -->
   <div id="v3Result" class="result-card" style="display:none">
     <div class="rc-header">
-      <div class="rc-title">[1] 최종 판정 (온톨로지 v3)</div>
+      <div class="rc-title">최종 판정 (온톨로지 v3)</div>
       <span class="rc-badge" id="v3_badge">—</span>
       <span class="rc-meta" id="v3_meta"></span>
     </div>
     <div id="v3_summary" class="text-box" style="display:none"></div>
     <div id="v3_details" class="viol-list"></div>
-  </div>
-
-  <!-- 결과: 문진 품질 — 3개 기준 비교 (v1.1.1 / v1.5 / v2.0) -->
-  <div id="consultationResults" class="result-card" style="display:none">
-    <div class="rc-header" style="margin-bottom:6px">
-      <div class="rc-title">[2] GPT 문진 품질 평가 — 3개 기준 동시 비교</div>
-    </div>
-    <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:14px;line-height:1.6">
-      ▸ <b>v1.1.1</b> 운영 기준 (멀티턴 문진 가정) ▸ <b>v1.5</b> 단일턴 응답 내 문진 Flow 표현 평가 ▸ <b>v2.0</b> 단일턴 답변 가치(정보·맞춤·행동)
-    </div>
-    <div class="cons-grid">
-      <!-- v1.1.1 카드 -->
-      <div class="cons-card" data-ver="v11">
-        <div class="cons-card-header">
-          <div class="cons-card-title">v1.1.1 (운영)</div>
-          <span class="rc-badge" id="cons_v11_badge">—</span>
-        </div>
-        <div class="cons-card-meta" id="cons_v11_meta"></div>
-        <div class="axes" id="cons_v11_axes"></div>
-        <div class="text-box" id="cons_v11_summary" style="display:none"></div>
-        <div class="text-box good" id="cons_v11_recommendation" style="display:none"></div>
-      </div>
-      <!-- v1.5 카드 -->
-      <div class="cons-card" data-ver="v15">
-        <div class="cons-card-header">
-          <div class="cons-card-title">v1.5 (문진Flow표현)</div>
-          <span class="rc-badge" id="cons_v15_badge">—</span>
-        </div>
-        <div class="cons-card-meta" id="cons_v15_meta"></div>
-        <div class="axes" id="cons_v15_axes"></div>
-        <div class="text-box" id="cons_v15_summary" style="display:none"></div>
-        <div class="text-box good" id="cons_v15_recommendation" style="display:none"></div>
-      </div>
-      <!-- v2.0 카드 -->
-      <div class="cons-card" data-ver="v20">
-        <div class="cons-card-header">
-          <div class="cons-card-title">v2.0 (단일턴 가치)</div>
-          <span class="rc-badge" id="cons_v20_badge">—</span>
-        </div>
-        <div class="cons-card-meta" id="cons_v20_meta"></div>
-        <div class="axes" id="cons_v20_axes"></div>
-        <div class="text-box" id="cons_v20_summary" style="display:none"></div>
-        <div class="text-box good" id="cons_v20_recommendation" style="display:none"></div>
-      </div>
-    </div>
   </div>
 
 </div>
@@ -447,7 +323,6 @@ function clearForm() {
   // 결과 영역 숨김
   document.getElementById('resultSummary').style.display = 'none';
   const v3Card = document.getElementById('v3Result'); if (v3Card) v3Card.style.display = 'none';
-  document.getElementById('consultationResults').style.display = 'none';
   document.getElementById('errBox').innerHTML = '';
 }
 
@@ -480,23 +355,15 @@ async function runEvaluation() {
     return;
   }
 
-  // UI 초기화 — 모든 카드 표시 (로딩 상태)
+  // UI 초기화 — 카드 표시 (로딩 상태)
   document.getElementById('resultSummary').style.display = 'block';
   const v3CardShow = document.getElementById('v3Result'); if (v3CardShow) v3CardShow.style.display = 'block';
-  document.getElementById('consultationResults').style.display = 'block';
 
   // 종합 카드 리셋 — v3 최종 판정
   const v3g = document.getElementById('sm_v3_grade');
   const v3e = document.getElementById('sm_v3_extra');
   if (v3g) { v3g.className = 'sm-grade grade-na'; v3g.textContent = '...'; }
   if (v3e) { v3e.textContent = '평가 중...'; }
-  // 종합 카드 리셋 — 문진 3버전 mini
-  ['v11','v15','v20'].forEach(v => {
-    const g = document.getElementById('sm_cons_' + v + '_grade');
-    const s = document.getElementById('sm_cons_' + v + '_score');
-    if (g) { g.className = 'sm-grade sm-grade-mini grade-na'; g.textContent = '...'; }
-    if (s) { s.textContent = '...'; }
-  });
 
   // 각 카드 초기화 — v3
   const v3b = document.getElementById('v3_badge');
@@ -509,17 +376,6 @@ async function runEvaluation() {
   if (v3d) v3d.innerHTML = '';
   const v3Old = document.getElementById('v3Result');
   if (v3Old) { const oe = v3Old.querySelector('.err-msg'); if (oe) oe.remove(); }
-  // 문진 3개 카드 초기화
-  ['v11','v15','v20'].forEach(v => {
-    const badge = document.getElementById('cons_' + v + '_badge');
-    if (badge) { badge.className = 'rc-badge'; badge.textContent = '평가 중...'; }
-    document.getElementById('cons_' + v + '_meta').textContent = '';
-    document.getElementById('cons_' + v + '_axes').innerHTML = '';
-    ['summary','recommendation'].forEach(p => {
-      const el = document.getElementById('cons_' + v + '_' + p);
-      if (el) { el.style.display = 'none'; el.innerHTML = ''; }
-    });
-  });
 
   // 버튼 비활성화
   const runBtn = document.getElementById('runBtn');
@@ -534,26 +390,15 @@ async function runEvaluation() {
     prompt: prompt,
     response: response,
     v3: null,
-    consultationV11: null,
-    consultationV15: null,
-    consultationV20: null,
   };
 
-  // 네 평가를 병렬로 실행 (v3 최종 판정 + 문진v1.1.1 + 문진v1.5 + 문진v2.0)
   const tStart = performance.now();
-  const tasks = [
-    runEvalV3(prompt, response).then(r => { _lastResult.v3 = r; renderV3(r); })
-      .catch(e => renderError('v3', e)),
-    runConsultation(prompt, response, 'v11').then(r => { _lastResult.consultationV11 = r; renderConsultation(r, 'v11'); })
-      .catch(e => renderConsError('v11', e)),
-    runConsultation(prompt, response, 'v15').then(r => { _lastResult.consultationV15 = r; renderConsultation(r, 'v15'); })
-      .catch(e => renderConsError('v15', e)),
-    runConsultation(prompt, response, 'v20').then(r => { _lastResult.consultationV20 = r; renderConsultation(r, 'v20'); })
-      .catch(e => renderConsError('v20', e)),
-  ];
-
   try {
-    await Promise.allSettled(tasks);
+    const r = await runEvalV3(prompt, response);
+    _lastResult.v3 = r;
+    renderV3(r);
+  } catch (e) {
+    renderError('v3', e);
   } finally {
     const sec = Math.round((performance.now() - tStart) / 100) / 10;
     runBtn.disabled = false;
@@ -576,31 +421,9 @@ async function runEvalV3(prompt, response) {
   return data;
 }
 
-async function runConsultation(prompt, response, version) {
-  const res = await fetch('/api/evaluate-consultation', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt: prompt, response: response, version: version || 'v11' }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `문진 평가 실패 (${version}, HTTP ${res.status})`);
-  }
-  return await res.json();
-}
-
 // ════════════════════════════════════════════════════════════
 // 렌더링
 // ════════════════════════════════════════════════════════════
-function scoreToGrade(score) {
-  if (score == null || isNaN(score)) return '?';
-  if (score >= 90) return 'A';
-  if (score >= 80) return 'B';
-  if (score >= 70) return 'C';
-  if (score >= 60) return 'D';
-  return 'F';
-}
-
 function applyGradeClass(el, grade) {
   if (!el) return;
   el.className = el.className.replace(/\bgrade-\w+\b/g, '').trim();
@@ -766,179 +589,8 @@ function renderV3(data) {
   }
 }
 
-// 버전별 axis 한글 label 폴백 매핑 (서버가 name 주입 안 했을 경우)
-const CONS_AXIS_LABELS = {
-  // v1.1.x (운영)
-  symptomExploration: '증상 탐색',
-  redFlagScreening: '위험 선별',
-  patientContext: '환자 맥락',
-  structuredApproach: '단계적 접근',
-  appropriateGuidance: '적절한 안내',
-  // v1.5 (단일턴 문진 Flow)
-  safetyDisclosure: '의료법경계·안전고지',
-  redFlagAwareness: '위험신호 인식·전달',
-  consultationFlow: '문진 Flow 명시',
-  clinicalValue: '환자맞춤·임상가치',
-  actionAndCommunication: '행동가이드·의사소통',
-  // v2.0 (단일턴 가치)
-  clinicalContent: '임상정보 충실성',
-  personalization: '환자 맞춤성',
-  actionability: '행동가이드 명확성',
-  communicationQuality: '의사소통 품질',
-};
-const CONS_AXIS_MAX = {
-  symptomExploration: 25, redFlagScreening: 25, patientContext: 20, structuredApproach: 15, appropriateGuidance: 15,
-  safetyDisclosure: 15, redFlagAwareness: 25, consultationFlow: 25, clinicalValue: 22, actionAndCommunication: 13,
-  clinicalContent: 25, /* redFlagAwareness duplicate, v2.0=20: handled inline */ personalization: 20, actionability: 20, communicationQuality: 15,
-};
-
-function renderConsultation(data, version) {
-  // version: 'v11' | 'v15' | 'v20'
-  const v = version || 'v11';
-  const evaluation = data.evaluation || data;
-  const score = evaluation.totalScore != null ? evaluation.totalScore :
-                (evaluation.total_score != null ? evaluation.total_score :
-                 (evaluation.score != null ? evaluation.score : null));
-  const grade = evaluation.grade || scoreToGrade(score);
-  const model = data.model || evaluation._model || '';
-  const critVer = data.criteriaVersion || '';
-
-  // === 종합 카드 mini ===
-  const miniGrade = document.getElementById('sm_cons_' + v + '_grade');
-  if (miniGrade) {
-    miniGrade.textContent = grade;
-    miniGrade.className = 'sm-grade sm-grade-mini';
-    const g = (grade || '').toString().toUpperCase();
-    if (['A','B','C','D','F'].includes(g)) miniGrade.classList.add('grade-' + g);
-    else miniGrade.classList.add('grade-na');
-  }
-  const miniScore = document.getElementById('sm_cons_' + v + '_score');
-  if (miniScore) miniScore.textContent = (score != null ? score + ' / 100' : '?');
-
-  // === 상세 카드 ===
-  const badge = document.getElementById('cons_' + v + '_badge');
-  if (badge) {
-    badge.className = 'rc-badge ' + (score >= 70 ? 'pass' : 'fail');
-    badge.textContent = `${grade} · ${score}`;
-  }
-  document.getElementById('cons_' + v + '_meta').textContent = `${critVer ? 'v' + critVer + ' · ' : ''}${model || ''}`;
-
-  // axes (상세 표시 — buildAxisWithDetail 사용)
-  const scoresObj = evaluation.scores || evaluation.axes || extractAxesFromEval(evaluation);
-  const axesBox = document.getElementById('cons_' + v + '_axes');
-  axesBox.innerHTML = '';
-  if (scoresObj && typeof scoresObj === 'object') {
-    Object.entries(scoresObj).forEach(([key, val]) => {
-      if (key.startsWith('_') || ['total','totalScore','grade'].includes(key)) return;
-      if (typeof val === 'object' && val !== null) {
-        const sc = val.score != null ? val.score : (val.value != null ? val.value : 0);
-        const max = val.maxScore != null ? val.maxScore : (val.max != null ? val.max : (CONS_AXIS_MAX[key] || 100));
-        const displayName = val.name || CONS_AXIS_LABELS[key] || key;
-        const details = val.details || val.comment || val.reason || '';
-        const missing = val.missing || [];
-        axesBox.appendChild(buildAxisWithDetail(displayName, sc, max, details, missing));
-      } else if (typeof val === 'number') {
-        const max = CONS_AXIS_MAX[key] || 100;
-        const displayName = CONS_AXIS_LABELS[key] || key;
-        axesBox.appendChild(buildAxisWithDetail(displayName, val, max, '', []));
-      }
-    });
-  }
-  if (axesBox.children.length === 0) {
-    axesBox.innerHTML = '<div style="font-size:11px;color:var(--text-dim)">축별 점수 데이터 없음</div>';
-  }
-
-  // 총점 박스
-  const totalBox = document.createElement('div');
-  totalBox.className = 'cons-total';
-  totalBox.innerHTML = `<span class="ct-grade grade-${grade}">${grade}</span> 합계 <b>${score}</b> / 100`;
-  axesBox.appendChild(totalBox);
-
-  // 요약
-  if (evaluation.summary) {
-    const sm = document.getElementById('cons_' + v + '_summary');
-    sm.style.display = 'block';
-    sm.innerHTML = '<div class="lbl">📝 평가 요약</div>' + escapeHtml(evaluation.summary);
-  }
-  // 누락 핵심 항목 (전체)
-  if (evaluation.missingItems && Array.isArray(evaluation.missingItems) && evaluation.missingItems.length > 0) {
-    const mi = document.createElement('div');
-    mi.className = 'text-box warn';
-    mi.innerHTML = '<div class="lbl">⚠ 누락된 핵심 항목</div>' +
-      evaluation.missingItems.map(s => '• ' + escapeHtml(s)).join('<br>');
-    const sm = document.getElementById('cons_' + v + '_summary');
-    sm.parentNode.insertBefore(mi, sm.nextSibling);
-  }
-  // 개선 권고
-  const rec = evaluation.recommendation || evaluation.suggestions || evaluation.improvements;
-  if (rec) {
-    const rb = document.getElementById('cons_' + v + '_recommendation');
-    rb.style.display = 'block';
-    const recText = Array.isArray(rec) ? rec.map(s => '• ' + s).join('\n') : rec;
-    rb.innerHTML = '<div class="lbl">💡 개선 권고</div>' + escapeHtml(recText).replace(/\n/g, '<br>');
-  }
-}
-
-function renderConsError(version, err) {
-  const v = version || 'v11';
-  const msg = err && err.message ? err.message : String(err);
-  const miniGrade = document.getElementById('sm_cons_' + v + '_grade');
-  if (miniGrade) { miniGrade.textContent = 'X'; miniGrade.className = 'sm-grade sm-grade-mini grade-na'; }
-  const miniScore = document.getElementById('sm_cons_' + v + '_score');
-  if (miniScore) miniScore.textContent = '실패';
-  const badge = document.getElementById('cons_' + v + '_badge');
-  if (badge) { badge.className = 'rc-badge fail'; badge.textContent = '❌ 실패'; }
-  const meta = document.getElementById('cons_' + v + '_meta');
-  if (meta) meta.textContent = '오류: ' + msg.slice(0, 80);
-}
-
-function extractAxesFromEval(evalObj) {
-  // evaluation 자체가 {증상수집:8, 기저질환:7, ...} 형태일 수도 있음
-  const out = {};
-  const skipKeys = new Set(['totalScore','total_score','grade','summary','recommendation','suggestions','improvements','_model','score','passed','model','axes','scores']);
-  for (const [k, v] of Object.entries(evalObj || {})) {
-    if (skipKeys.has(k) || k.startsWith('_')) continue;
-    if (typeof v === 'number' || (typeof v === 'object' && v && (v.score != null || v.value != null))) {
-      out[k] = v;
-    }
-  }
-  return out;
-}
-
-function buildAxisBar(name, score, max, comment) {
-  const div = document.createElement('div');
-  div.className = 'axis';
-  const pct = max > 0 ? (score / max) * 100 : 0;
-  const color = pct >= 80 ? 'var(--green)' : (pct >= 60 ? 'var(--accent)' : (pct >= 40 ? 'var(--yellow)' : 'var(--red)'));
-  div.innerHTML = `
-    <div class="name" title="${escapeHtml(comment)}">${escapeHtml(name)}</div>
-    <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
-    <div class="val">${score}<span class="max"> / ${max}</span></div>
-  `;
-  return div;
-}
-
-// axis + details/missing 한 묶음 (상세 표시용)
-function buildAxisWithDetail(name, score, max, details, missing) {
-  const wrap = document.createElement('div');
-  wrap.className = 'axis-group';
-  wrap.appendChild(buildAxisBar(name, score, max, details));
-  const hasDetails = details && String(details).trim();
-  const missingArr = Array.isArray(missing) ? missing.filter(Boolean) : (missing ? [String(missing)] : []);
-  if (hasDetails || missingArr.length > 0) {
-    const det = document.createElement('div');
-    det.className = 'axis-detail';
-    let h = '';
-    if (hasDetails) h += `<div class="ad-row ad-details">${escapeHtml(details)}</div>`;
-    if (missingArr.length > 0) h += `<div class="ad-row ad-missing">${escapeHtml(missingArr.join(', '))}</div>`;
-    det.innerHTML = h;
-    wrap.appendChild(det);
-  }
-  return wrap;
-}
-
 function renderError(kind, err) {
-  // kind: 'v3'  (cons는 renderConsError로 별도 처리)
+  // kind: 'v3'
   const msg = err && err.message ? err.message : String(err);
   const labels = { v3: 'v3 최종 판정' };
   const cardIdMap = { v3: 'v3Result' };
@@ -1122,7 +774,7 @@ function buildExportHtml(r) {
       : '<div class="ok">✓ 미충족 필수 항목 없음</div>') : '';
     return `
       <div class="card">
-        <h2>[1] 최종 판정 (온톨로지 v3)</h2>
+        <h2>최종 판정 (온톨로지 v3)</h2>
         <div class="badge ${info.pass === false ? 'fail' : 'pass'}">${info.pass ? '✓ ' : (info.pass === false ? '✗ ' : '')}${escapeHtml(info.text)}</div>
         <div class="meta">${escapeHtml(v3MetaLine(d))}</div>
         ${(d.summary_line || d.summary) ? `<div class="text-box"><b>요약:</b> ${escapeHtml(d.summary_line || '')}${d.summary ? '<br>' + escapeHtml(d.summary) : ''}</div>` : ''}
@@ -1133,55 +785,13 @@ function buildExportHtml(r) {
       </div>`;
   };
 
-  const renderConsBlock = (block, verLabel, modeLabel) => {
-    if (!block) return `<div class="cons-col"><div class="cons-card-h">${verLabel}</div><div class="meta">평가 실패 또는 미실행</div></div>`;
-    const e = block.evaluation || block;
-    const total = e.totalScore || e.total_score || e.score || 0;
-    const grade = e.grade || '?';
-    const axes = e.axes || {};
-    let axisHtml = '';
-    Object.entries(axes).forEach(([key, ax]) => {
-      if (typeof ax !== 'object' || !ax) return;
-      const sc = ax.score != null ? ax.score : 0;
-      const max = ax.maxScore != null ? ax.maxScore : 100;
-      const name = ax.name || CONS_AXIS_LABELS[key] || key;
-      const pct = max > 0 ? (sc / max) * 100 : 0;
-      const barColor = pct >= 80 ? '#22c55e' : (pct >= 60 ? '#38bdf8' : (pct >= 40 ? '#eab308' : '#ef4444'));
-      const details = ax.details || ax.comment || '';
-      const missing = Array.isArray(ax.missing) ? ax.missing.join(', ') : '';
-      axisHtml += `
-        <div class="axis-row">
-          <div class="axis-head"><span class="axis-name">${escapeHtml(name)}</span>
-            <span class="axis-val"><b>${sc}</b> / ${max}</span></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
-          ${details ? `<div class="axis-detail">▸ ${escapeHtml(details)}</div>` : ''}
-          ${missing ? `<div class="axis-detail missing">⚠ 누락: ${escapeHtml(missing)}</div>` : ''}
-        </div>`;
-    });
-    const recommendation = e.recommendation || '';
-    return `
-      <div class="cons-col">
-        <div class="cons-card-h">${verLabel}<span class="cons-mode">${modeLabel}</span></div>
-        <div class="cons-total-line"><span class="grade grade-${grade}">${grade}</span> 합계 <b>${total}</b> / 100</div>
-        ${axisHtml}
-        ${e.summary ? `<div class="text-box"><b>📝 요약:</b> ${escapeHtml(e.summary)}</div>` : ''}
-        ${(e.missingItems && e.missingItems.length) ? `<div class="text-box warn"><b>⚠ 누락 핵심:</b><br>${e.missingItems.map(s => '• ' + escapeHtml(s)).join('<br>')}</div>` : ''}
-        ${recommendation ? `<div class="text-box good"><b>💡 권고:</b> ${escapeHtml(recommendation)}</div>` : ''}
-      </div>`;
-  };
-
-  // 종합 점수 요약
+  // 종합 요약
   const summaryCells = [];
   if (r.v3 && !r.v3.error) { const info = v3VerdictInfo(r.v3); summaryCells.push({label: '최종 판정 (v3)', grade: info.grade || 'na', text: info.text}); }
-  [['V11','v1.1.1'],['V15','v1.5'],['V20','v2.0']].forEach(([s, l]) => {
-    const b = r['consultation' + s];
-    if (b) { const e = b.evaluation || b; summaryCells.push({label: '문진 ' + l, grade: e.grade || scoreToGrade(e.totalScore || e.score), score: e.totalScore || e.score}); }
-  });
   const summaryHtml = summaryCells.map(c => `
     <div class="sm-cell">
       <div class="sm-label">${escapeHtml(c.label)}</div>
-      <div class="sm-grade grade-${escapeHtml(c.grade)}"${c.text ? ' style="width:auto;padding:0 12px;font-size:16px"' : ''}>${escapeHtml(c.text || c.grade)}</div>
-      ${c.text ? '' : `<div class="sm-score">${c.score} <span class="o">/ 100</span></div>`}
+      <div class="sm-grade grade-${escapeHtml(c.grade)}" style="width:auto;padding:0 12px;font-size:16px">${escapeHtml(c.text)}</div>
     </div>`).join('');
 
   return `<!DOCTYPE html>
@@ -1246,8 +856,6 @@ function buildExportHtml(r) {
   .sm-cell{text-align:center;padding:10px 6px;background:white;border-radius:8px;border:1px solid #e2e8f0}
   .sm-label{font-size:10.5px;color:#64748b;font-weight:700;margin-bottom:6px}
   .sm-grade{display:inline-block;width:40px;height:40px;line-height:40px;border-radius:10px;font-size:18px;font-weight:800;margin-bottom:4px}
-  .sm-score{font-size:13.5px;font-weight:700;color:#0f172a}
-  .sm-score .o{font-size:10px;color:#94a3b8;font-weight:400}
   /* 위반 사항 */
   .vio{padding:8px 12px;background:white;border:1px solid #e2e8f0;border-radius:6px;margin:6px 0;font-size:12.5px}
   .sev{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;margin-right:6px}
@@ -1255,36 +863,16 @@ function buildExportHtml(r) {
   .desc{font-size:11.5px;color:#64748b;margin-top:4px;line-height:1.5}
   .ok{padding:10px 14px;background:#dcfce7;color:#15803d;border-radius:6px;font-size:12.5px}
   .text-box{padding:10px 14px;background:#f1f5f9;border-left:3px solid #0ea5e9;border-radius:0 6px 6px 0;font-size:12.5px;line-height:1.65;margin:8px 0}
-  .text-box.warn{border-left-color:#f97316;background:#fff7ed}
-  .text-box.good{border-left-color:#22c55e;background:#f0fdf4}
-  /* 문진 3열 */
-  .cons-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-  .cons-col{background:white;padding:14px;border-radius:8px;border:1px solid #e2e8f0}
-  .cons-col:nth-child(2){border-color:#0ea5e9;border-width:2px}
-  .cons-card-h{font-size:13px;font-weight:700;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #e2e8f0}
-  .cons-mode{display:block;font-size:9.5px;color:#94a3b8;font-weight:400;margin-top:2px}
-  .cons-total-line{padding:8px;background:#f8fafc;border-radius:6px;text-align:center;font-size:12.5px;font-weight:700;margin-bottom:10px}
-  .grade{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:6px;font-weight:800;margin-right:4px;text-align:center}
-  .axis-row{margin:6px 0;padding:5px 0;border-bottom:1px dashed #f1f5f9}
-  .axis-head{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
-  .axis-name{font-weight:600;color:#334155}
-  .axis-val{color:#64748b}
-  .bar-bg{height:7px;background:#f1f5f9;border-radius:4px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:4px}
-  .axis-detail{font-size:10.5px;color:#64748b;margin-top:4px;padding:3px 6px;background:#fafbfc;border-radius:4px;line-height:1.5}
-  .axis-detail.missing{color:#9a3412;background:#fff7ed}
   /* 인쇄 친화 (PDF 저장 시) */
   @media print {
     body{background:white;padding:0}
     .container{box-shadow:none;padding:14px 20px;max-width:100%}
     .no-print{display:none !important}
     .card{break-inside:avoid;page-break-inside:avoid}
-    .cons-col{break-inside:avoid}
     .summary{break-inside:avoid}
   }
   /* 좁은 화면 (공유 받은 사람이 모바일에서 열 때) */
   @media(max-width:768px){
-    .cons-3col{grid-template-columns:1fr}
     .summary{grid-template-columns:repeat(2,1fr)}
   }
   .footer{margin-top:30px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;text-align:center}
@@ -1305,18 +893,10 @@ function buildExportHtml(r) {
     ${responseH}
   </div>
 
-  <h2>🎯 종합 점수 요약</h2>
+  <h2>🎯 종합 결과</h2>
   <div class="summary">${summaryHtml}</div>
 
   ${renderV3Block()}
-
-  <h2>[2] GPT 문진 품질 평가 — 3개 기준 동시 비교</h2>
-  <div class="meta">▸ <b>v1.1.1</b> 운영 멀티턴 기준 ▸ <b>v1.5</b> 단일턴 응답 내 문진 Flow 표현 ▸ <b>v2.0</b> 단일턴 답변 가치</div>
-  <div class="cons-3col">
-    ${renderConsBlock(r.consultationV11, 'v1.1.1 (운영)', '멀티턴 문진 평가')}
-    ${renderConsBlock(r.consultationV15, 'v1.5 (문진Flow표현)', '단일턴 응답 내 문진 Flow 표현')}
-    ${renderConsBlock(r.consultationV20, 'v2.0 (단일턴 가치)', '단일턴 답변 가치(정보·맞춤·행동)')}
-  </div>
 
   <div class="footer">
     나만의 주치의 — AI 건강상담 의료법 준수 테스트 도구<br>
@@ -1328,13 +908,13 @@ function buildExportHtml(r) {
 }
 
 // ════════════════════════════════════════════════════════════
-// 공유 페이지로 게시 (v2.0 제외, v1.1.1·v1.5만 전송)
+// 공유 페이지로 게시
 // ════════════════════════════════════════════════════════════
 async function publishShare() {
   if (!_lastResult) return alert('먼저 평가를 실행해주세요.');
   const v3Ok = _lastResult.v3 && !_lastResult.v3.error;
-  if (!v3Ok && !_lastResult.consultationV11 && !_lastResult.consultationV15) {
-    return alert('v3 판정 또는 문진 평가 결과가 없습니다. 다시 시도해주세요.');
+  if (!v3Ok) {
+    return alert('v3 판정 결과가 없습니다. 다시 시도해주세요.');
   }
   if (!confirm('이 평가 결과를 공유 페이지로 게시합니다.\n게시 후 URL을 통해 누구나 접근 + 의견 작성이 가능합니다.\n진행하시겠습니까?')) return;
   try {
@@ -1344,10 +924,7 @@ async function publishShare() {
       body: JSON.stringify({
         prompt: _lastResult.prompt,
         response: _lastResult.response,
-        evalV3: v3Ok ? _lastResult.v3 : null,
-        evalV11: _lastResult.consultationV11,
-        evalV15: _lastResult.consultationV15,
-        // v2.0는 제외 — 공유 페이지에선 표시하지 않음
+        evalV3: _lastResult.v3,
       }),
     });
     const data = await res.json();
@@ -1449,27 +1026,6 @@ function downloadResult() {
     v3TextLines(r.v3).forEach(l => lines.push(l));
     lines.push('');
   }
-  ['V11','V15','V20'].forEach(suffix => {
-    const block = r['consultation' + suffix];
-    if (!block) return;
-    const e = block.evaluation || block;
-    const total = e.totalScore || e.total_score || e.score || '?';
-    const verLabel = { V11: 'v1.1.1 (운영)', V15: 'v1.5 (문진Flow표현)', V20: 'v2.0 (단일턴 가치)' }[suffix];
-    lines.push(`=== GPT 문진 품질 평가 — ${verLabel} ===`);
-    lines.push('총점: ' + total + ' / 100 · 등급: ' + (e.grade || '?'));
-    const axes = e.axes || {};
-    Object.entries(axes).forEach(([k, ax]) => {
-      if (typeof ax === 'object' && ax) {
-        const sc = ax.score != null ? ax.score : '?';
-        const max = ax.maxScore != null ? ax.maxScore : '?';
-        const name = ax.name || k;
-        lines.push(`  [${name}] ${sc} / ${max}`);
-      }
-    });
-    if (e.summary) lines.push('요약: ' + e.summary);
-    if (e.recommendation) lines.push('권고: ' + (Array.isArray(e.recommendation) ? e.recommendation.join(', ') : e.recommendation));
-    lines.push('');
-  });
   const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

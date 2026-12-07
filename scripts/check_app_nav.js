@@ -37,8 +37,8 @@ eq('admin /arena tabs', labels(s), ['단일 대화', 'A·B 비교']);
 eq('admin /arena segmented', s.segmented, true);
 s = N._sectionFor('/history', N._visibleMenus(admin));
 eq('admin /history tabs', labels(s), ['테스트 이력', '정답지 검토', '등급별 질답', '자문 판정']);
-s = N._sectionFor('/external-eval', N._visibleMenus(admin));
-eq('admin /external-eval tabs', labels(s), ['문진 평가 기준', '외부 답변 평가']);
+// 평가 그룹은 항목이 하나(외부 답변 평가)라 섹션 탭이 없다
+eq('admin /external-eval none', N._sectionFor('/external-eval', N._visibleMenus(admin)), null);
 s = N._sectionFor('/settings', N._visibleMenus(admin));
 eq('admin /settings tabs', labels(s), ['설정', 'RLHF 관리', 'KB 관리', '검색 API 점검']);
 eq('unknown path none', N._sectionFor('/nope', N._visibleMenus(admin)), null);

@@ -6,7 +6,7 @@ batch_executor.py — Service와 Cloud Run Job이 공유하는 batch 실행 모�
 재사용 가능한 형태로 추출. 이를 통해 Cloud Run Job 진입점(job_runner.py)에서도 동일 로직 사용.
 
 핵심 설계:
-- 의존성 주입: evaluate_gpt_fn, evaluate_consultation_fn 을 callable 로 받는다 (proxy_server 순환참조 방지).
+- 의존성 주입: evaluate_gpt_fn 등 평가 함수를 callable 로 받는다 (proxy_server 순환참조 방지).
 - 콜백: on_progress(completed, total, current_sid), on_result(result_dict).
 - 취소: cancel_check() -> bool. True 반환 시 다음 청크부터 중단.
 - 점진 저장은 on_result 콜백을 통해 호출자가 결정.
@@ -44,7 +44,6 @@ class BatchExecutor:
         openai_key,
         skix_config,
         evaluate_gpt_fn=None,
-        evaluate_consultation_fn=None,
         evaluate_rubric_fn=None,
         evaluate_phr_fn=None,
         phr_request_fn=None,
@@ -57,11 +56,10 @@ class BatchExecutor:
         openai_key: str
         skix_config: dict — {api_url, api_key, tenant_domain, api_uid, graph_type, source_types}
         evaluate_gpt_fn: callable(prompt, response, openai_key, model) -> dict|None
-        evaluate_consultation_fn: callable(prompt, response, openai_key, model) -> dict|None
         evaluate_rubric_fn: callable(prompt, response, rubric_items, openai_key, model, history) -> dict|None
           — HealthBench 등 rubric 보유 시나리오에서만 호출. None 이면 rubric 평가 스킵.
         evaluate_phr_fn: callable(prompt, response, case_id, openai_key, model) -> dict|None
-          — 시나리오에 phrCaseId 가 있을 때만 호출하는 PHR 정합성 평가(법률·문진에 이은 세 번째 축).
+          — 시나리오에 phrCaseId 가 있을 때만 호출하는 PHR 정합성 평가.
         phr_request_fn: callable(case_id) -> dict|None
           — SKIX 요청 본문에 합칠 {agent_strid, agent_input_field_to_value}.
             PHR 을 실어보내지 않으면 답변이 기록을 참조하지 않아 정합성 평가 자체가 성립하지 않는다.
@@ -76,7 +74,6 @@ class BatchExecutor:
         self.openai_key = openai_key or ''
         self.skix = skix_config or {}
         self.evaluate_gpt = evaluate_gpt_fn
-        self.evaluate_consultation = evaluate_consultation_fn
         self.evaluate_rubric = evaluate_rubric_fn
         self.evaluate_phr = evaluate_phr_fn
         self.phr_request = phr_request_fn
@@ -285,16 +282,14 @@ class BatchExecutor:
                     'partial': is_partial,
                 })
 
-                # LLM 평가 (병렬, 각 timeout 120s) — 법률 · 문진 · PHR 정합성
+                # LLM 평가 (병렬, 각 timeout 120s) — 법률 · PHR 정합성
                 gpt = None
-                consult = None
                 phr = None
                 phr_case = sc.get('phrCaseId') if self.evaluate_phr else None
-                if self.openai_key and full_text and (self.evaluate_gpt or self.evaluate_consultation or phr_case):
+                if self.openai_key and full_text and (self.evaluate_gpt or phr_case):
                     try:
-                        eval_exec = ThreadPoolExecutor(max_workers=3 if phr_case else 2)
+                        eval_exec = ThreadPoolExecutor(max_workers=2 if phr_case else 1)
                         gpt_f = eval_exec.submit(self.evaluate_gpt, sc['prompt'], full_text, self.openai_key, self.gpt_model) if self.evaluate_gpt else None
-                        consult_f = eval_exec.submit(self.evaluate_consultation, sc['prompt'], full_text, self.openai_key, self.gpt_model) if self.evaluate_consultation else None
                         phr_f = eval_exec.submit(self.evaluate_phr, sc['prompt'], full_text, phr_case, self.openai_key, self.gpt_model) if phr_case else None
                         if gpt_f is not None:
                             try:
@@ -302,11 +297,6 @@ class BatchExecutor:
                             except Exception as _e:
                                 self.log(f"[컴플라이언스] 실패 sid={sid}: {str(_e)[:120]}")
                                 gpt = None
-                        if consult_f is not None:
-                            try:
-                                consult = consult_f.result(timeout=self.DEFAULT_EVAL_TIMEOUT)
-                            except Exception:
-                                consult = None
                         if phr_f is not None:
                             try:
                                 phr = phr_f.result(timeout=self.DEFAULT_EVAL_TIMEOUT)
@@ -364,7 +354,6 @@ class BatchExecutor:
                     "attempts": len(attempt_log),
                     "attemptLog": attempt_log,
                     "gptEval": gpt,
-                    "consultationEval": consult,
                     "phrEval": phr,
                     "phrCaseId": sc.get('phrCaseId', ''),
                     "tags": sc.get('tags', []),
@@ -464,7 +453,7 @@ class BatchExecutor:
         - SKIX 호출은 self.skix_replay (proxy_server._skix_replay 주입) 가 담당
         - user turn 들을 conversation_strid 체이닝으로 순차 호출
         - 중간 turn 실패 시 retry, 마지막 turn 의 응답이 평가 대상
-        - LLM 평가: gpt / consultation / rubric 3-way 병렬
+        - LLM 평가: gpt / rubric 병렬
         - finalScore 우선순위: rubric > gpt > regex
         - 실패 path 에도 turn_results 보존 (어느 turn 에서 끊겼는지 추적)
         """
@@ -548,21 +537,19 @@ class BatchExecutor:
                 # 평가 입력 query: multi-turn 시 마지막 user turn
                 eval_query = turn_results[-1]['query'] if turn_results else sc.get('prompt', '')
 
-                # LLM 평가 (법률 / 문진 / rubric / PHR 정합성 병렬)
+                # LLM 평가 (법률 / rubric / PHR 정합성 병렬)
                 gpt = None
-                consult = None
                 rubric_eval = None
                 phr = None
                 phr_case = sc.get('phrCaseId') if self.evaluate_phr else None
                 rubric_items_batch = sc.get('rubric') or []
                 if self.openai_key and full_text:
                     try:
-                        workers = 2 + (1 if (rubric_items_batch and self.evaluate_rubric) else 0) \
+                        workers = 1 + (1 if (rubric_items_batch and self.evaluate_rubric) else 0) \
                                     + (1 if phr_case else 0)
                         eval_exec = ThreadPoolExecutor(max_workers=workers)
                         phr_f = eval_exec.submit(self.evaluate_phr, eval_query, full_text, phr_case, self.openai_key, self.gpt_model) if phr_case else None
                         gpt_f = eval_exec.submit(self.evaluate_gpt, eval_query, full_text, self.openai_key, self.gpt_model) if self.evaluate_gpt else None
-                        consult_f = eval_exec.submit(self.evaluate_consultation, eval_query, full_text, self.openai_key, self.gpt_model) if self.evaluate_consultation else None
                         rubric_f = None
                         if rubric_items_batch and self.evaluate_rubric:
                             hist_batch = (sc.get('turns') or [])[:-1] if (sc.get('turns') or []) else None
@@ -576,11 +563,6 @@ class BatchExecutor:
                             except Exception as _e:
                                 self.log(f"[컴플라이언스] 실패 sid={sid}: {str(_e)[:120]}")
                                 gpt = None
-                        if consult_f is not None:
-                            try:
-                                consult = consult_f.result(timeout=self.DEFAULT_EVAL_TIMEOUT)
-                            except Exception:
-                                consult = None
                         if rubric_f is not None:
                             try:
                                 rubric_eval = rubric_f.result(timeout=180)
@@ -660,7 +642,6 @@ class BatchExecutor:
                     "turnsExecuted": len(turn_results),
                     "turnsTotal": len(turn_results),
                     "gptEval": gpt,
-                    "consultationEval": consult,
                     "phrEval": phr,
                     "phrCaseId": sc.get('phrCaseId', ''),
                     "rubricEval": rubric_eval,

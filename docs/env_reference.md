@@ -103,7 +103,6 @@
 | `RAG_TRUST_SECRET` | `""` | RAG 서비스 호출 신뢰 시크릿 | `batch_eval_rag.py:33` | deploy-job.ps1 `--set-secrets` 추가 필요 |
 | `RAG_REQUEST_TIMEOUT` | `900` | RAG HTTP 요청 전체 타임아웃(초) | `batch_eval_rag.py:34` | 미주입(기본값 사용) |
 | `RAG_LEGAL_EVAL` | `"1"` | `"0"` 시 RAG 전용 법률 평가기 대신 라이브 `_evaluate_gpt` 폴백 | `batch_eval_rag.py:82` | 미주입(기본값 활성) |
-| `RAG_CONSULT_EVAL` | `"1"` | `"0"` 시 RAG 전용 문진 평가기 대신 라이브 `_evaluate_consultation` 폴백 | `batch_eval_rag.py:93` | 미주입(기본값 활성) |
 | `BATCH_WORKERS` | `8` | 병렬 배치 워커 수 | `batch_eval_rag.py:491` | 미주입(기본값 사용) |
 | `EVAL_MODEL` | `"gpt-4o-mini"` | 평가에 사용할 GPT 모델명 | `batch_eval_rag.py:500` | 미주입(기본값 사용) |
 | `OPENAI_API_KEY` | 없음 (필수) | OpenAI API 키 | `batch_eval_rag.py:496` | deploy-kb-seed.ps1 `--set-secrets openai-api-key:latest` 참조 |

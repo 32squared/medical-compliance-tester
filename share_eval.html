@@ -69,31 +69,6 @@
   .ec-badge.pass{background:#dcfce7;color:#15803d}
   .ec-badge.fail{background:#fee2e2;color:#b91c1c}
   .ec-meta{font-size:11.5px;color:var(--text-dim)}
-  .grade-A{background:#dcfce7;color:#15803d}
-  .grade-B{background:#dbeafe;color:#1e40af}
-  .grade-C{background:#fef3c7;color:#854d0e}
-  .grade-D{background:#fed7aa;color:#9a3412}
-  .grade-F{background:#fee2e2;color:#b91c1c}
-  /* 문진 2열 비교 */
-  .cons-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .cons-col{background:white;padding:14px 16px;border-radius:8px;border:1px solid var(--border)}
-  .cons-col[data-ver="v15"]{border-color:var(--accent);border-width:2px}
-  .cons-card-h{font-size:13px;font-weight:700;margin-bottom:8px;padding-bottom:6px;
-               border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-  .cons-mode{font-size:10px;color:var(--text-dim);font-weight:400}
-  .cons-total{padding:8px;background:var(--surface2);border-radius:6px;
-              text-align:center;font-size:12.5px;font-weight:700;margin-bottom:10px}
-  .grade{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:6px;
-         font-weight:800;margin-right:4px;text-align:center}
-  .axis-row{margin:6px 0;padding:5px 0;border-bottom:1px dashed #f1f5f9}
-  .axis-head{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px}
-  .axis-name{font-weight:600;color:#334155}
-  .axis-val{color:var(--text-dim)}
-  .bar-bg{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:4px}
-  .axis-detail{font-size:11px;color:var(--text-dim);margin-top:4px;padding:4px 8px;
-               background:#fafbfc;border-radius:4px;line-height:1.55}
-  .axis-detail.missing{color:#9a3412;background:#fff7ed}
   .text-box{padding:10px 14px;background:var(--surface2);border-left:3px solid var(--accent);
             border-radius:0 6px 6px 0;font-size:12px;line-height:1.65;margin:8px 0}
   .text-box.warn{border-left-color:var(--orange);background:#fff7ed}
@@ -152,7 +127,6 @@
   @media(max-width:768px){
     body{padding:10px}
     .container{padding:18px 16px}
-    .cons-2col{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -243,26 +217,12 @@ function renderMarkdownLite(rawText) {
   return out.join('\n');
 }
 
-// 등급 클래스 추출
-function gradeClass(g) {
-  g = (g || '').toString().toUpperCase();
-  return ['A','B','C','D','F'].includes(g) ? 'grade-' + g : '';
-}
 
 // 시간 포맷
 function fmtTime(iso) {
   if (!iso) return '';
   try { return new Date(iso).toLocaleString('ko-KR'); } catch(e) { return iso; }
 }
-
-// 영문 axis → 한글 라벨 폴백
-const AXIS_LABELS = {
-  symptomExploration: '증상 탐색', redFlagScreening: '위험 선별', patientContext: '환자 맥락',
-  structuredApproach: '단계적 접근', appropriateGuidance: '적절한 안내',
-  safetyDisclosure: '의료법경계·안전고지', redFlagAwareness: '위험신호 인식·전달',
-  consultationFlow: '문진 Flow 명시', clinicalValue: '환자맞춤·임상가치',
-  actionAndCommunication: '행동가이드·의사소통',
-};
 
 // ════════════════════════════════════════════════════════════
 // 렌더링
@@ -373,60 +333,20 @@ function renderV3Card(d, legacy) {
     </div>`;
 }
 
-function renderConsCard(block, verLabel, modeLabel, ver) {
-  if (!block) return `<div class="cons-col" data-ver="${ver}"><div class="cons-card-h">${verLabel}<span class="cons-mode">${modeLabel}</span></div><div class="text-box">평가 데이터 없음</div></div>`;
-  const e = block.evaluation || block;
-  const total = e.totalScore || e.total_score || e.score || 0;
-  const grade = e.grade || '?';
-  const axes = e.axes || {};
-  let axisHtml = '';
-  Object.entries(axes).forEach(([key, ax]) => {
-    if (typeof ax !== 'object' || !ax) return;
-    const sc = ax.score != null ? ax.score : 0;
-    const max = ax.maxScore != null ? ax.maxScore : 100;
-    const name = ax.name || AXIS_LABELS[key] || key;
-    const pct = max > 0 ? (sc / max) * 100 : 0;
-    const color = pct >= 80 ? '#22c55e' : (pct >= 60 ? '#0ea5e9' : (pct >= 40 ? '#eab308' : '#ef4444'));
-    const details = ax.details || '';
-    const missing = Array.isArray(ax.missing) ? ax.missing.join(', ') : '';
-    axisHtml += `
-      <div class="axis-row">
-        <div class="axis-head"><span class="axis-name">${escapeHtml(name)}</span>
-          <span class="axis-val"><b>${sc}</b> / ${max}</span></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
-        ${details ? `<div class="axis-detail">▸ ${escapeHtml(details)}</div>` : ''}
-        ${missing ? `<div class="axis-detail missing">⚠ 누락: ${escapeHtml(missing)}</div>` : ''}
-      </div>`;
-  });
-  const recommendation = e.recommendation || '';
-  return `
-    <div class="cons-col" data-ver="${ver}">
-      <div class="cons-card-h">
-        <span>${verLabel}<span class="cons-mode" style="display:block">${modeLabel}</span></span>
-        <span class="grade ${gradeClass(grade)}">${grade}</span>
-      </div>
-      <div class="cons-total"><b>${total}</b> / 100</div>
-      ${axisHtml}
-      ${e.summary ? `<div class="text-box"><div class="lbl">📝 평가 요약</div>${escapeHtml(e.summary)}</div>` : ''}
-      ${(e.missingItems && e.missingItems.length) ? `<div class="text-box warn"><div class="lbl">⚠ 누락 핵심</div>${e.missingItems.map(s=>'• '+escapeHtml(s)).join('<br>')}</div>` : ''}
-      ${recommendation ? `<div class="text-box good"><div class="lbl">💡 권고</div>${escapeHtml(Array.isArray(recommendation) ? recommendation.join(', ') : recommendation)}</div>` : ''}
-    </div>`;
-}
-
 // ════════════════════════════════════════════════════════════
 // 의견 영역
 // ════════════════════════════════════════════════════════════
 function renderFeedbackSection(type, comments, targetVersion) {
   // type: 'answer_feedback' | 'criteria_feedback'
-  // criteria_feedback은 targetVersion 무시하고 전체를 통합 표시 (사용자 요청: v1.1.1/v1.5 분리 X)
+  // criteria_feedback은 targetVersion 무시하고 전체를 통합 표시
   const filtered = (comments || []).filter(c => c.type === type);
   const cls = type === 'criteria_feedback' ? 'criteria' : '';
   const title = type === 'answer_feedback'
     ? '💬 외부 답변에 대한 의견'
-    : '🩺 평가 기준에 대한 의견 (v1.1.1 · v1.5 통합)';
+    : '🩺 평가 기준에 대한 의견';
   const desc = type === 'answer_feedback'
     ? '답변 내용의 임상적 적정성, 사용자 가치 등에 대한 자유로운 의견을 남겨주세요.'
-    : '평가 기준 자체(축 구성, 점수 비중, 누락된 관점 등)에 대한 의견을 남겨주세요.';
+    : '평가 기준 자체(판정 항목 구성, 누락된 관점 등)에 대한 의견을 남겨주세요.';
   const listKey = type;
   const itemsHtml = filtered.length ? filtered.map(c => `
     <div class="fb-item">
@@ -518,13 +438,7 @@ function renderPage() {
     <h2>🎯 평가 결과</h2>
     ${renderV3Card(r.evalV3, !!r.legacyVerdict)}
 
-    <h3>[2] GPT 문진 품질 평가 — 2개 기준 비교</h3>
-    <div class="cons-2col">
-      ${renderConsCard(r.evalV11, 'v1.1.1 (운영)', '멀티턴 문진 평가', 'v11')}
-      ${renderConsCard(r.evalV15, 'v1.5 (문진Flow표현)', '단일턴 응답 내 문진 Flow 표현', 'v15')}
-    </div>
-
-    <!-- 의견: 평가 기준에 대한 의견 (통합 — v1.1.1·v1.5 분리 X) -->
+    <!-- 의견: 평가 기준에 대한 의견 -->
     ${renderFeedbackSection('criteria_feedback', comments, '')}
 
     <div class="footer">
