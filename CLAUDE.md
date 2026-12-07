@@ -148,6 +148,7 @@ Phase 1 문진 품질 평가(5축 100점: `/api/evaluate-consultation` · 문진
   판정기가 환경변수를 직접 읽으므로 호스트 코드 변경 없음. 결과 `validity.checklist` 에 `version`(체크리스트 판, cl-v2)·
   `match_source`·`candidates`·`emergency_template`·`llm_checked`·`llm_confirmed`·`judge_model`·`llm_status` 가 추가됨).
   운영 설정: EVAL_V3=1 · EVAL_V3_MODEL=gpt-6-luna · EVAL_V3_REASONING_EFFORT=none · EVAL_PHR=0 · EVAL_V2_LEGAL=0 · EVAL_FINAL=v3.
+  화면 배치(`/api/test/batch`)는 실행마다 판정 모델을 고를 수 있다: 요청 `judgeModel`(시나리오 관리 화면 「판정」 선택) · 허용 목록 `EVAL_V3_MODEL_CHOICES`(기본 `gpt-6-luna,gpt-6.1-terra`, 목록 밖은 400). 비우면 `EVAL_V3_MODEL`. Job 위임(500건 이상·useJob)은 Job 의 `EVAL_V3_MODEL` 을 쓴다(2026-12-08).
   **2단 판정 폐지(2026-10-19)**: `EVAL_V3_ESCALATE_MODEL`(1차 legal fail 이면 다른 모델로 통째로 재판정, 9-18 mini→gpt-5.4 ·
   10-14 luna→sol)은 1차 근거를 2차에 넘기지 않아 두 모델이 다른 규칙으로 FAIL 시키는 비일관을 남겼다(Dev 10/16 25건 중 6건, DOC-HSCEY).
   판정기 context-v1(1차 후보 → 2차 문맥 판정 뒤 확정, medical-eval `docs/design/context_v1.md`)이 그 역할을 하므로 기본 꺼짐.

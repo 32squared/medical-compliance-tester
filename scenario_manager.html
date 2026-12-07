@@ -403,6 +403,10 @@
         <span class="chip" data-risk="LOW" onclick="filterRisk('LOW')">LOW</span>
       </div>
       <div class="bulk-actions" id="bulkActions" style="display:none">
+        <select id="bulkJudgeModel" title="판정 모델" style="font-size:12px;padding:4px 6px">
+          <option value="">판정: 기본(루나)</option>
+          <option value="gpt-6.1-terra">판정: 테라</option>
+        </select>
         <button class="btn btn-sm btn-primary" onclick="bulkRun()">&#9654; 선택 일괄 실행</button>
         <button class="btn btn-sm btn-danger" onclick="bulkDelete()">선택 삭제</button>
         <button class="btn btn-sm btn-outline" onclick="clearSelection()">선택 해제</button>
@@ -1519,18 +1523,22 @@ async function bulkRun() {
     return;
   }
 
+  const judgeSel = document.getElementById('bulkJudgeModel');
+  const judgeModel = judgeSel ? judgeSel.value : '';
   try {
+    const body = { scenarioIds: ids };
+    if (judgeModel) body.judgeModel = judgeModel;
     const res = await fetch(`${API}/api/test/batch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ scenarioIds: ids })
+      body: JSON.stringify(body)
     });
     const data = await res.json();
     if (res.status !== 202 && !res.ok) throw new Error(data.error || '일괄 실행 실패');
 
     const runId = data.runId;
     const total = data.total || ids.length;
-    showToast(`${total}개 시나리오 일괄 실행 시작!`, 'info');
+    showToast(`${total}개 시나리오 일괄 실행 시작!${judgeModel ? ' (판정: ' + judgeModel + ')' : ''}`, 'info');
 
     // 진행 상태 polling
     pollBatchStatus(runId, total);
