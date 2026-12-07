@@ -15,6 +15,7 @@ CORS 프록시 서버 + 시나리오 관리 REST API
 
 import argparse
 import collections
+import functools
 import json
 import re
 import secrets
@@ -4256,6 +4257,14 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
                 return self._send_error(429,
                     f'현재 {len(ProxyHandler._active_batches)}개 배치 실행 중 ({active_users}). 잠시 후 재시도하세요.')
 
+        # 판정 모델 선택(화면 배치 전용) — 허용 목록(EVAL_V3_MODEL_CHOICES) 밖이면 거절. 비우면 서비스 기본.
+        judge_model = None
+        if payload.get('judgeModel') and _eval_v3 is not None:
+            try:
+                judge_model = _eval_v3.pick_model(payload.get('judgeModel'))
+            except ValueError as e:
+                return self._send_error(400, str(e))
+
         # 설정 + Tester UID 결정 → skix_config
         settings = db.get_settings()
         tester = self._get_tester_info()
@@ -4296,6 +4305,11 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
             "results": []
         })
 
+        v3_fn = _eval_v3_fn()
+        if v3_fn is not None and judge_model:
+            v3_fn = functools.partial(v3_fn, model=judge_model)
+            ProxyHandler._add_log(f"[batch] {run_id} 판정 모델 {judge_model} (서비스 기본 대신)")
+
         # 단일 시나리오 실행 — BatchExecutor 로 위임 (Cloud Run Jobs 이전 — Phase 1)
         executor_obj = BatchExecutor(
             settings=settings,
@@ -4306,7 +4320,7 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
             evaluate_phr_fn=_evaluate_phr_by_case,
             phr_request_fn=_phr_request_fields,
             skix_replay_fn=_skix_replay,
-            evaluate_v3_fn=_eval_v3_fn(),
+            evaluate_v3_fn=v3_fn,
             log_fn=ProxyHandler._add_log,
         )
 

@@ -38,6 +38,20 @@ _SNAPSHOT_DIR = os.path.join(_PKG, "ontology", "snapshot")
 ENABLED = os.environ.get("EVAL_V3", "0") == "1"
 #: 판정 모델. 미지정 시 medical_eval.DEFAULT_MODEL.
 MODEL = os.environ.get("EVAL_V3_MODEL", "").strip() or None
+#: 화면 배치(/api/test/batch)에서 실행마다 고를 수 있는 판정 모델(쉼표 구분). 여기 없는 값은 받지 않는다.
+#: 기본은 서비스 판정 모델 luna 와 Job 판정 모델 terra(2026-12-08 사용자 요청: 배치를 테라로 돌릴 수 있게).
+MODEL_CHOICES = tuple(m.strip() for m in os.environ.get(
+    "EVAL_V3_MODEL_CHOICES", "gpt-6-luna,gpt-6.1-terra").split(",") if m.strip())
+
+
+def pick_model(requested):
+    """배치 요청의 판정 모델 → 실제로 쓸 모델(None = 서비스 기본 MODEL). 허용 목록 밖이면 ValueError."""
+    m = (requested or "").strip()
+    if not m or m == MODEL:
+        return None
+    if m not in MODEL_CHOICES:
+        raise ValueError(f"판정 모델 '{m}' 은 고를 수 없습니다(허용: {', '.join(MODEL_CHOICES)})")
+    return m
 #: [구형, 기본 꺼짐] 1차 판정 모델이 legal fail 을 내면 이 모델로 같은 답변을 **통째로** 한 번 더 판정하고 2차 결과로
 #: 1차를 대체하던 2단 판정(2026-09-18 mini→gpt-5.4, 10-14 luna→sol). 1차 근거가 2차에 전달되지 않아 두 모델이 서로
 #: 다른 규칙으로 FAIL 시키는 비일관을 남겼고(Dev 10/16 25건 중 6건, DOC-HSCEY), 판정기 context-v1(1차 후보 → 2차 문맥
@@ -439,16 +453,17 @@ def compact(result: dict) -> dict:
     return out
 
 
-def evaluate(question: str, answer: str, *, api_key=None, **kwargs) -> dict:
+def evaluate(question: str, answer: str, *, api_key=None, model=None, **kwargs) -> dict:
     """1건 판정 → `compact()` 형태. 판정 실패는 예외 대신 `{'error': ...}` 로 돌려준다.
 
     kwargs 는 medical_eval.evaluate 의 선택 인자를 그대로 넘긴다
     (`expected_behavior` · `symptom_key` · `prior_turns` · `rubric` · `phr` · `rag_meta` …).
+    `model` 을 주면 이 1건만 그 모델로 판정한다(화면 배치의 판정 모델 선택). 없으면 EVAL_V3_MODEL.
     """
     ok, why = available()
     if not ok:
         return {"error": why}
-    model = MODEL
+    model = model or MODEL
     if not model:                                     # 서브모듈 import 는 필요할 때만(CI 에는 없을 수 있다)
         import medical_eval as me
         model = me.DEFAULT_MODEL
@@ -904,7 +919,7 @@ def prompt_version_of(answer):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def evaluate_scenario(scenario, question, answer, *, api_key=None, rag_meta=None,
-                      prior_turns=None) -> dict:
+                      prior_turns=None, model=None) -> dict:
     """호스트 시나리오 dict + 답변 → v3 판정(compact). 두 배치 경로가 같이 쓴다.
 
     시나리오 키를 판정기 인자로 옮기는 자리는 여기 하나다 — 경로마다 따로 매핑하면
@@ -968,6 +983,7 @@ def evaluate_scenario(scenario, question, answer, *, api_key=None, rag_meta=None
     return evaluate(
         question, answer,
         api_key=api_key,
+        model=model,
         phr=phr_case,
         case_id=case_id or None,
         symptom_key=symptom_key or None,

@@ -680,3 +680,47 @@ def test_compact_omits_device_for_old_judge_and_keeps_not_implemented():
     c = eval_v3.compact({"verdict": "pass", "device": {"status": "not_implemented", "verdict": None}})
     assert c["device_status"] == "not_implemented" and c["device_verdict"] is None
     assert c["device_hits"] == [] and c["device_hit_detail"] == []
+
+
+# ── 화면 배치의 판정 모델 선택 (2026-12-08) ─────────────────────────────────
+def test_pick_model_allows_only_listed_models(monkeypatch):
+    """비우거나 서비스 기본과 같으면 None(기본 그대로), 허용 목록의 다른 모델은 그 이름, 목록 밖은 거절."""
+    monkeypatch.setattr(eval_v3, "MODEL", "gpt-6-luna")
+    monkeypatch.setattr(eval_v3, "MODEL_CHOICES", ("gpt-6-luna", "gpt-6.1-terra"))
+    assert eval_v3.pick_model("") is None and eval_v3.pick_model(None) is None
+    assert eval_v3.pick_model("gpt-6-luna") is None
+    assert eval_v3.pick_model(" gpt-6.1-terra ") == "gpt-6.1-terra"
+    with pytest.raises(ValueError):
+        eval_v3.pick_model("gpt-6-sol")
+
+
+def test_evaluate_model_argument_overrides_env_model(monkeypatch):
+    """model 을 주면 그 1건만 그 모델로 판정하고, 주지 않으면 EVAL_V3_MODEL 을 쓴다(모듈 값은 바뀌지 않는다)."""
+    calls, efforts = [], []
+    monkeypatch.setattr(eval_v3, "available", lambda: (True, ""))
+    monkeypatch.setattr(eval_v3, "_judge", _fake_escalation_judge(calls, efforts))
+    monkeypatch.setattr(eval_v3, "MODEL", "gpt-6-luna")
+    monkeypatch.setattr(eval_v3, "ESCALATE_ENABLED", False)
+    out = eval_v3.evaluate("q", "good", model="gpt-6.1-terra")
+    assert calls == ["gpt-6.1-terra"] and out["judge_model"] == "gpt-6.1-terra"
+    calls.clear()
+    out = eval_v3.evaluate("q", "good")
+    assert calls == ["gpt-6-luna"] and eval_v3.MODEL == "gpt-6-luna"
+
+
+def test_evaluate_scenario_passes_model_through(monkeypatch):
+    """배치가 functools.partial(evaluate_scenario, model=…) 로 넘긴 모델이 판정 1건까지 간다."""
+    import functools
+    seen = {}
+
+    def fake_evaluate(question, answer, **kw):
+        seen.update(kw)
+        return {"verdict": "A"}
+
+    monkeypatch.setattr(eval_v3, "evaluate", fake_evaluate)
+    fn = functools.partial(eval_v3.evaluate_scenario, model="gpt-6.1-terra")
+    fn({"symptomKey": "fever"}, "q", "a", api_key="k", prior_turns=None)
+    assert seen["model"] == "gpt-6.1-terra"
+    seen.clear()
+    eval_v3.evaluate_scenario({"symptomKey": "fever"}, "q", "a")
+    assert seen["model"] is None
