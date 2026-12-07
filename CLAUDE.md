@@ -21,7 +21,7 @@ RAG 서브시스템은 독립 저장소로 분리됨. 세 저장소가 medical-s
   compliance_rules(analyzer/guideline_loader/consultation_loader/rules_config + 3 JSON 번들).
 - **medical-eval** (submodule `packages/medical_eval`): 온톨로지 기반 v3 판정기(LG/PV/SV/UV) **라이브러리**.
   호스트는 어댑터 `eval_v3.py` 를 통해서만 부른다(`--forbid eval` 경계검사). 현재 **병존(shadow)** 단계 —
-  `EVAL_V3=1` 일 때만 돌고, 기존 compliance/consultation 판정에는 영향을 주지 않는다.
+  `EVAL_V3=1` 일 때만 돌고, 기존 compliance 판정에는 영향을 주지 않는다.
 
 ## 핵심 파일 구조
 ```
@@ -39,7 +39,7 @@ phr_demo.html            — PHR 시연 (/phr-demo): 샘플 케이스 선택 →
 scenario_manager.html    — 시나리오 관리
 history.html             — 테스트 이력 + 배치 리포트
 app_nav.js               — 공통 상단 메뉴(대화 테스트·시나리오·결과·평가 + ⚙관리), /api/auth/status 권한으로 항목 필터
-settings.html            — 설정 (5개 탭: API/GPT/사용자/문진/로그)
+settings.html            — 설정 (API/GPT/사용자/로그 탭)
 deploy.ps1 / deploy-dev.ps1 — Cloud Run 배포 (운영/DEV)
 scripts/check_no_cross_import.py — 경계검사(--forbid rag: RAG 모듈 / --forbid eval: medical_eval 직접 import 금지)
 Dockerfile               — 컨테이너 빌드 (entrypoint: service/job)
@@ -89,7 +89,6 @@ python -c "import py_compile; py_compile.compile('proxy_server.py', doraise=True
 - `POST /api/test/batch` — 배치 병렬실행 (ThreadPoolExecutor, 10동시)
 - `GET/PUT /api/conversations/{id}` — 대화 관리
 - `POST /api/evaluate-v3` — v3 답변 1건 판정
-- `POST /api/evaluate-consultation` — 문진 품질 평가
 - `GET/PUT /api/guidelines` — 가이드라인 CRUD
 - `GET/POST /api/settings` — 설정 (Admin only)
 - `POST /api/auth/login|register|setup` — 인증
@@ -112,8 +111,12 @@ python -c "import py_compile; py_compile.compile('proxy_server.py', doraise=True
 
 ## 주요 패턴
 ### 평가 시스템 (화면 기준, 2026-09-29 정리)
-화면에는 **v3 최종 판정 + 문진 품질** 두 가지만 나온다. 정규식 점수와 v2 법률 A~F 는 화면·재평가·이력 저장에서
+화면에는 **v3 최종 판정**만 나온다. 정규식 점수와 v2 법률 A~F 는 화면·재평가·이력 저장에서
 제거했다(배치 코드의 v2 경로는 `EVAL_V2_LEGAL` 스위치로만 남음).
+Phase 1 문진 품질 평가(5축 100점: `/api/evaluate-consultation` · 문진 평가 기준 페이지 `/criteria` ·
+`rag_consultation_eval.py`)는 2026-12-07 사용자 결정으로 폐지했다. 옛 결과의 `consultationEval` 과 DB 열
+(`messages.consultation_eval_json` 등)은 남아 있지만 새로 채우지도 화면에 그리지도 않는다.
+42 증상군 체크리스트(`/api/checklists`, `consultation_checklists.json`)는 v3 판정기가 쓰므로 그대로 둔다.
 - 답변 1건 판정: `POST /api/evaluate-v3` (채팅 자동 판정·외부 답변 평가·시나리오 실행 모달 공용)
 - 이력 저장(`/api/history/save`)·다시 평가(`/api/history/re-evaluate`)는 v3 로 status·finalScore 를 정한다
   (`_v3_final_of`, 배치 `BatchExecutor.V3_SCORE` 와 같은 표). HealthBench 문항은 rubric 이 최종이라 덮지 않는다.
@@ -168,7 +171,7 @@ python -c "import py_compile; py_compile.compile('proxy_server.py', doraise=True
 - ThreadPoolExecutor (max_workers=10)
 - 시나리오 완료 즉시 DB 저장 (INSERT OR REPLACE)
 - resp.read() 타임아웃: 소켓 30초 + 전체 90초
-- GPT/문진 병렬: shutdown(wait=False, cancel_futures=True)
+- GPT 평가 병렬: shutdown(wait=False, cancel_futures=True)
 - 동시 배치 최대 2개 (세마포어)
 
 ### 인증

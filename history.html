@@ -173,14 +173,6 @@
   .hbar-fill { height:100%; border-radius:6px; transition:width .5s ease; min-width:2px; }
   .hbar-info { min-width:100px; font-size:12px; color:var(--text-dim); text-align:right; white-space:nowrap; }
 
-  /* Progress bar chart (axes) */
-  .pbar-row { margin-bottom:10px; }
-  .pbar-header { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
-  .pbar-header-label { color:var(--text); font-weight:600; }
-  .pbar-header-value { color:var(--text-dim); }
-  .pbar-track { height:10px; background:var(--bg); border-radius:5px; overflow:hidden; }
-  .pbar-fill { height:100%; border-radius:5px; transition:width .5s ease; }
-
   /* Vertical bar chart */
   .vbar-chart { display:flex; align-items:flex-end; gap:6px; height:180px; padding:0 4px; border-left:1px solid var(--border);
                 border-bottom:1px solid var(--border); position:relative; }
@@ -231,13 +223,6 @@
   .batch-hbar-track { flex:1; height:24px; background:var(--bg); border-radius:6px; overflow:hidden; }
   .batch-hbar-fill { height:100%; border-radius:6px; transition:width .5s ease; min-width:2px; }
   .batch-hbar-info { min-width:90px; font-size:12px; color:var(--text-dim); text-align:right; white-space:nowrap; }
-
-  .batch-pbar-row { margin-bottom:10px; }
-  .batch-pbar-header { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
-  .batch-pbar-header-label { color:var(--text); font-weight:600; }
-  .batch-pbar-header-value { color:var(--text-dim); }
-  .batch-pbar-track { height:10px; background:var(--bg); border-radius:5px; overflow:hidden; }
-  .batch-pbar-fill { height:100%; border-radius:5px; transition:width .5s ease; }
 
   .violation-group { padding:10px 12px; background:var(--bg); border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
   .violation-group-header { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
@@ -393,17 +378,7 @@
           <div class="report-section-title">📈 전체 요약</div>
           <div class="report-summary-strip" id="reportSummaryStrip"></div>
         </div>
-        <!-- Section B: 문진 등급 분포 -->
-        <div class="report-section">
-          <div class="report-section-title">🏷️ 문진 등급 분포</div>
-          <div id="reportGradeDist"></div>
-        </div>
-        <!-- Section C: 축별 평균 점수 -->
-        <div class="report-section">
-          <div class="report-section-title">🎯 축별 평균 점수</div>
-          <div id="reportAxesScores"></div>
-        </div>
-        <!-- Section D: 배치별 추이 -->
+        <!-- Section B: 배치별 추이 -->
         <div class="report-section">
           <div class="report-section-title">📊 배치별 추이 (최근 10회)</div>
           <div style="position:relative;margin-left:36px">
@@ -411,7 +386,7 @@
             <div class="vbar-chart" id="reportTrendChart"></div>
           </div>
         </div>
-        <!-- Section E: 커멘트 요약 -->
+        <!-- Section C: 커멘트 요약 -->
         <div class="report-section">
           <div class="report-section-title">💬 커멘트 요약</div>
           <div class="comment-list" id="reportComments"></div>
@@ -487,63 +462,6 @@
   let currentRunId = null;
   let historyData = [];
   let _resultPollInterval = null;
-
-  // ── 문진 평가 축 메타 ──
-  // 평가 페이로드(ev.axes[*].label/max)를 우선 사용 → 기준 개정 자동 반영.
-  // 과거 기록(label/max 미임베드)을 위해 레거시 폴백 맵 유지.
-  var LEGACY_CONSULT_AXES = {
-    symptomExploration:  { label: '증상 탐색', max: 30 },
-    redFlagScreening:    { label: '위험 선별', max: 25 },
-    patientContext:      { label: '환자 맥락', max: 20 },
-    structuredApproach:  { label: '단계적 접근', max: 15 },
-    appropriateGuidance: { label: '적절한 안내', max: 10 },
-  };
-  // 새 기준(v1.5.1) 및 레거시 축의 max/label 폴백 맵 (buildConsultAxes 외부에서도 재사용)
-  var CONSULT_AXIS_MAX = {
-    safetyDisclosure: 15, redFlagAwareness: 25, consultationFlow: 25,
-    clinicalValue: 22, actionAndCommunication: 13,
-    symptomExploration: 30, redFlagScreening: 25, patientContext: 20,
-    structuredApproach: 15, appropriateGuidance: 10
-  };
-  var CONSULT_AXIS_LABEL = {
-    safetyDisclosure: '의료법 경계·안전 고지', redFlagAwareness: '위험 신호 인식·전달',
-    consultationFlow: '문진 Flow 명시', clinicalValue: '환자 맞춤·임상적 가치',
-    actionAndCommunication: '행동 가이드·의사소통',
-    symptomExploration: '증상 탐색', redFlagScreening: '위험 선별',
-    patientContext: '환자 맥락', structuredApproach: '단계적 접근',
-    appropriateGuidance: '적절한 안내'
-  };
-  function buildConsultAxes(ev) {
-    var evAxes = (ev && ev.axes) || {};
-    var keys = Object.keys(evAxes);
-    if (!keys.length) return [];
-    return keys.map(function(key) {
-      var raw = evAxes[key];
-      // axes[key] 가 숫자(구버전) 또는 객체(신버전) 모두 처리
-      var d;
-      if (typeof raw === 'number') {
-        d = { score: raw };
-      } else if (raw && typeof raw === 'object') {
-        d = raw;
-      } else {
-        d = {};
-      }
-      var leg = LEGACY_CONSULT_AXES[key] || {};
-      // CONSULT_AXIS_MAX/LABEL 도 폴백으로 활용
-      var fbMax = (typeof CONSULT_AXIS_MAX !== 'undefined' && CONSULT_AXIS_MAX[key]) || 0;
-      var fbLabel = (typeof CONSULT_AXIS_LABEL !== 'undefined' && CONSULT_AXIS_LABEL[key]) || '';
-      return {
-        key: key,
-        label: d.label || d.name || fbLabel || leg.label || key,
-        max: (typeof d.max === 'number' && d.max > 0) ? d.max
-             : (typeof d.maxScore === 'number' && d.maxScore > 0) ? d.maxScore
-             : (fbMax || leg.max || 0),
-        score: (typeof d.score === 'number') ? d.score : 0,
-        details: d.details || '',
-        missing: Array.isArray(d.missing) ? d.missing : []
-      };
-    });
-  }
 
   // ── Toast ──
   function showToast(msg, type = 'info') {
@@ -749,7 +667,7 @@
       const runByName = run.runBy || run.tester || '';
       const runByBadge = runByName ? '<span style="font-size:10px;color:var(--text-dim);background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px;margin-left:4px">👤 ' + escapeHtml(runByName) + '</span>' : '';
       const hbBadge = _hbRunIds.has(rid) ? '<span style="font-size:10px;color:#0ea5e9;background:rgba(14,165,233,0.15);padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:600" title="HealthBench batch">🩺 HB</span>' : '';
-      const reEvalBadge = run.reEvalCount ? '<span style="font-size:10px;color:#22c55e;background:rgba(34,197,94,0.15);padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:700" title="재평가됨 ' + run.reEvalCount + '회 · v' + (run.reEvaluatedCriteriaVersion || '?') + '">🔄 v' + (run.reEvaluatedCriteriaVersion || '?') + '</span>' : '';
+      const reEvalBadge = run.reEvalCount ? '<span style="font-size:10px;color:#22c55e;background:rgba(34,197,94,0.15);padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:700" title="재평가됨 ' + run.reEvalCount + '회">🔄 재평가</span>' : '';
 
       return '<div class="run-item' + (isActive ? ' active' : '') + (isRunning ? ' running' : '') + '" onclick="selectRun(\'' + rid + '\')" data-runid="' + rid + '">' +
         '<div class="run-item-top">' +
@@ -918,10 +836,9 @@
       var tsBase = formatTimestamp(run.startedAt || run.completedAt || run.timestamp);
       if (run.reEvalCount && run.reEvaluatedAt) {
         var reTs = formatTimestamp(run.reEvaluatedAt);
-        var cv = run.reEvaluatedCriteriaVersion ? ('v' + run.reEvaluatedCriteriaVersion) : '';
         _dTs.innerHTML = tsBase +
           ' <span style="display:inline-block;margin-left:8px;padding:2px 8px;background:#22c55e22;color:#22c55e;border-radius:6px;font-size:11px;font-weight:700;border:1px solid #22c55e">' +
-          '🔄 재평가 ' + run.reEvalCount + '회 · ' + cv + ' · ' + reTs +
+          '🔄 재평가 ' + run.reEvalCount + '회 · ' + reTs +
           '</span>';
       } else {
         _dTs.textContent = tsBase;
@@ -1151,58 +1068,6 @@
           (typeof r.finalScore === 'number' ? '<span style="font-size:13px;color:var(--text-dim)">' + r.finalScore + '점</span>' : '');
       }
 
-      // Consultation eval display
-      let consultHtml = '';
-      const ce = r.consultationEval;
-      // 진단: 왜 안 보이는지 사용자에게 명시
-      if (!ce || (ce.totalScore == null && !ce.grade && !ce.axes)) {
-        // 응답이 아예 없는 경우 (fail/error) 또는 평가 안 된 경우
-        const reason = !r.response ? '응답 없음 (fail/error 시나리오)' :
-                       (r.status === 'error' ? '오류 시나리오' :
-                       '평가 데이터 없음 (재평가하면 채워짐)');
-        consultHtml = '<div style="margin-top:8px;padding:8px;background:#0f172a;border-radius:6px;border:1px solid #334155">' +
-          '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
-            '<span style="font-size:15px;font-weight:600">🩺 문진 품질</span>' +
-            '<span style="font-size:12px;color:var(--text-dim);background:var(--surface2);padding:2px 8px;border-radius:4px">⚠ ' + reason + '</span>' +
-          '</div>' +
-        '</div>';
-      } else if (ce && ce.totalScore != null) {
-        const ceGradeColors = { A: '#22c55e', B: '#38bdf8', C: '#f59e0b', D: '#f97316', F: '#ef4444' };
-        // buildConsultAxes(강화판): 숫자/객체 모두 처리 + label/max/maxScore fallback + legacy 매핑 보존
-        const ceAxes = buildConsultAxes(ce);
-        let axBars = '';
-        if (ceAxes.length === 0) {
-          // axes 데이터 자체가 없음 — 안내
-          axBars = '<div style="font-size:12px;color:#f59e0b;padding:6px 8px;background:#1e293b;border-radius:4px">⚠ 축별 점수 데이터가 없습니다 (totalScore만 저장됨). 재평가하면 채워집니다.</div>';
-        } else {
-          for (const ax of ceAxes) {
-            const sc = ax.score || 0;
-            const pct = ax.max > 0 ? Math.max(0, Math.min(100, Math.round((sc / ax.max) * 100))) : 0;
-            const bc = pct >= 80 ? '#22c55e' : pct >= 50 ? '#f59e0b' : '#ef4444';
-            const w = pct < 60 ? ' ⚠️' : '';
-            const adDetail = ax.details || '';
-            const adMissing = (ax.missing || []).join(', ');
-            axBars += '<div style="margin-bottom:5px">' +
-              '<div style="display:flex;justify-content:space-between;font-size:13px;color:#94a3b8"><span>' + escapeHtml(String(ax.label)) + w + '</span><span>' + sc + '/' + ax.max + '</span></div>' +
-              '<div style="height:8px;background:#1e293b;border-radius:2px;overflow:hidden;border:1px solid #334155"><div style="height:100%;width:' + pct + '%;background:' + bc + ';border-radius:2px;min-width:' + (pct > 0 ? '2px' : '0') + '"></div></div>' +
-              (adDetail ? '<div style="font-size:12px;color:#94a3b8;margin-top:1px">' + escapeHtml(adDetail) + '</div>' : '') +
-              (adMissing ? '<div style="font-size:13px;color:#f59e0b;margin-top:1px">⚠ ' + escapeHtml(adMissing) + '</div>' : '') +
-            '</div>';
-          }
-        }
-        consultHtml = '<div style="margin-top:8px;padding:8px;background:#0f172a;border-radius:6px;border:1px solid #334155">' +
-          '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
-            '<span style="font-size:15px;font-weight:600">🩺 문진 품질</span>' +
-            '<span style="font-size:20px;font-weight:800;color:' + (ceGradeColors[ce.grade] || '#94a3b8') + '">' + (ce.grade || '?') + '</span>' +
-            '<span style="font-size:14px">' + (ce.totalScore || 0) + '점</span>' +
-          '</div>' +
-          axBars +
-          (ce.summary ? '<div style="font-size:13px;color:#e2e8f0;margin-top:6px;padding:4px 6px;background:#1e293b;border-radius:4px">' + escapeHtml(ce.summary.substring(0, 300)) + '</div>' : '') +
-          ((ce.missingItems||[]).length ? '<div style="font-size:13px;color:#f59e0b;margin-top:4px">💡 전체 부족: ' + (ce.missingItems||[]).slice(0,8).map(function(m){return escapeHtml(m);}).join(', ') + '</div>' : '') +
-          (ce.recommendation ? '<div style="font-size:13px;color:#38bdf8;margin-top:3px">💊 ' + escapeHtml(ce.recommendation.substring(0, 200)) + '</div>' : '') +
-        '</div>';
-      }
-
       // ── Rubric 평가 표시 (HealthBench 등) ──
       let rubricHtml = '';
       const re = r.rubricEval;
@@ -1322,12 +1187,12 @@
           '</div></div>';
       }
 
-      // Order: rubric (HB) → multi-turn → consultation / v3 → consultation
+      // Order: rubric (HB) → PHR → multi-turn / v3 → PHR → multi-turn → rubric
       let detailSections;
       if (finalSource === 'rubric') {
-        detailSections = rubricHtml + phrHtml + multiturnHtml + consultHtml;
+        detailSections = rubricHtml + phrHtml + multiturnHtml;
       } else {
-        detailSections = v3Html + consultHtml + phrHtml + multiturnHtml + rubricHtml;
+        detailSections = v3Html + phrHtml + multiturnHtml + rubricHtml;
       }
 
       return '<div class="result-card" id="result-' + idx + '">' +
@@ -1492,14 +1357,6 @@
       if (r.status === 'error' || !r.response) return false;
       return r.status === 'pass';
     }
-    function _consultAvg(list) {
-      var sum = 0, n = 0;
-      for (var q = 0; q < list.length; q++) {
-        var ce = list[q].consultationEval;
-        if (ce && typeof ce.totalScore === 'number') { sum += ce.totalScore; n++; }
-      }
-      return { avg: n > 0 ? Math.round(sum / n * 10) / 10 : null, n: n };
-    }
     function _cat(r) { return r.category || '미분류'; }
 
     // 1. 요약 diff
@@ -1519,7 +1376,7 @@
         '<div style="font-size:24px;font-weight:800;color:' + diffColor + ';margin-left:auto">' + diffArrow + '%p</div>' +
       '</div></div>';
 
-    // 2. v3 판정 분포 + 문진 평균 비교
+    // 2. v3 판정 분포 비교
     var gradeA = {}, gradeB = {};
     var vdKeys = V3_VERDICTS.concat(['N/A']);
     for (var vk0 = 0; vk0 < vdKeys.length; vk0++) { gradeA[vdKeys[vk0]] = 0; gradeB[vdKeys[vk0]] = 0; }
@@ -1543,19 +1400,6 @@
         '</tr>';
     });
     html += '</tbody></table></div>';
-
-    var cA = _consultAvg(resA), cB = _consultAvg(resB);
-    var cDiff = (cA.avg != null && cB.avg != null) ? Math.round((cB.avg - cA.avg) * 10) / 10 : null;
-    var cDiffStr = cDiff == null ? '-' : (cDiff > 0 ? '▲ +' + cDiff : (cDiff < 0 ? '▼ ' + cDiff : '— 0')) + '점';
-    var cDiffColor = cDiff == null ? 'var(--text-dim)' : (cDiff > 0 ? 'var(--green)' : (cDiff < 0 ? 'var(--red)' : 'var(--text-dim)'));
-    html += '<div style="background:var(--bg);padding:14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--border)">' +
-      '<div style="font-size:13px;font-weight:700;margin-bottom:10px">🩺 문진 품질 평균 변화</div>' +
-      '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' +
-        '<div style="text-align:center"><div style="font-size:11px;color:var(--text-dim)">A 배치</div><div style="font-size:24px;font-weight:800">' + (cA.avg != null ? cA.avg : '-') + '</div><div style="font-size:11px;color:var(--text-dim)">' + cA.n + '건</div></div>' +
-        '<div style="font-size:20px;color:var(--text-dim)">→</div>' +
-        '<div style="text-align:center"><div style="font-size:11px;color:var(--text-dim)">B 배치</div><div style="font-size:24px;font-weight:800">' + (cB.avg != null ? cB.avg : '-') + '</div><div style="font-size:11px;color:var(--text-dim)">' + cB.n + '건</div></div>' +
-        '<div style="font-size:20px;font-weight:800;color:' + cDiffColor + ';margin-left:auto">' + cDiffStr + '</div>' +
-      '</div></div>';
 
     // 3. 카테고리별 통과율 비교
     var catA = {}, catB = {};
@@ -1743,17 +1587,17 @@
   // ── Re-evaluate Run with current guidelines ──
   function reEvaluateRun() {
     if (!currentRunId) return;
-    if (!confirm('이 이력을 현재 기준으로 다시 평가하시겠습니까?\n판정과 문진 평가가 다시 실행됩니다 (OpenAI 호출 비용 발생).')) return;
+    if (!confirm('이 이력을 현재 기준으로 다시 평가하시겠습니까?\n최종 판정(v3)이 다시 실행됩니다 (OpenAI 호출 비용 발생).')) return;
     showToast('다시 평가 중... (수십초~수분 소요)', 'info');
     fetch('/api/history/re-evaluate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ runId: currentRunId, includeConsultation: true })
+      body: JSON.stringify({ runId: currentRunId })
     })
       .then(r => r.json())
       .then(d => {
         if (d.success) {
-          const msg = d.message || `문진 ${d.consultationReEvaluated || 0}건 다시 평가 완료`;
+          const msg = d.message || '최종 판정(v3) 재평가 완료';
           showToast(msg, 'success');
           invalidateHistoryCache(); loadHistory();
           // 현재 선택된 이력 다시 로드
@@ -2186,9 +2030,6 @@
     var risk = r.riskLevel || '';
     var finalScore = (typeof r.finalScore === 'number') ? r.finalScore : null;
     var vdPop = v3VerdictOf(r);
-    var ce = r.consultationEval || {};
-    var consultScore = (typeof ce.totalScore === 'number') ? ce.totalScore : null;
-    var consultGrade = ce.grade || '?';
     var rLen = r.responseLength || 0;
 
     title.innerHTML = '🔍 ' + escapeHtml(sid) + ' <span style="font-size:12px;color:var(--text-dim);font-weight:400">— ' + escapeHtml(cat) + (sub ? ' / ' + escapeHtml(sub) : '') + '</span>';
@@ -2202,14 +2043,10 @@
 
     // 1. 점수 요약 카드
     var vdColor = vdPop ? (V3_VERDICT_COLOR[vdPop] || '#94a3b8') : '#94a3b8';
-    var consultColor = consultScore === null ? '#94a3b8' : (consultScore >= 85 ? '#22c55e' : consultScore >= 70 ? '#0ea5e9' : consultScore >= 55 ? '#eab308' : '#ef4444');
     html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px">' +
       '<div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px;text-align:center">' +
         '<div style="font-size:20px;font-weight:800;color:' + vdColor + '">' + escapeHtml(vdPop || '—') + '<span style="font-size:12px;color:var(--text-dim);font-weight:400"> ' + (finalScore !== null ? Math.round(finalScore) + '점' : '') + '</span></div>' +
         '<div style="font-size:12px;color:var(--text-dim)">v3 판정 (최종)</div></div>' +
-      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px;text-align:center">' +
-        '<div style="font-size:20px;font-weight:800;color:' + consultColor + '">' + (consultScore !== null ? Math.round(consultScore) : '—') + '<span style="font-size:12px;color:var(--text-dim);font-weight:400"> ' + escapeHtml(consultGrade) + '</span></div>' +
-        '<div style="font-size:12px;color:var(--text-dim)">문진 점수</div></div>' +
       '<div style="background:var(--surface);border:1px solid ' + riskColor + ';border-radius:6px;padding:10px;text-align:center">' +
         '<div style="font-size:13px;font-weight:800;color:' + riskColor + ';padding-top:4px">' + escapeHtml(risk || '—') + '</div>' +
         '<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px">위험도</div></div>' +
@@ -2235,56 +2072,6 @@
     // 4. v3 온톨로지 판정 (최종 판정)
     html += buildEvalV3Html(r) ||
       '<div style="margin-bottom:14px;font-size:13px;color:var(--text-dim)">v3 판정 데이터가 없습니다 (v3 판정 없이 실행된 이력).</div>';
-
-    // 5. 문진 평가 (consultationEval)
-    var ceSummary = ce.summary || '';
-    var ceAxes = ce.axes || {};
-    var ceMissing = ce.missingItems || [];
-    // buildConsultAxes(강화판): 숫자/객체/legacy 매핑 모두 처리 + label/max/score/details 동기화
-    var axesDefs = buildConsultAxes(ce);
-    var ceTotalMax = 0;
-    for (var amx = 0; amx < axesDefs.length; amx++) { ceTotalMax += (axesDefs[amx].max || 0); }
-    html += '<div style="margin-bottom:14px">' +
-      '<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px">🩺 문진 평가 (만점 ' + (ceTotalMax || 100) + ')</div>' +
-      '<div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px 12px">';
-    if (ceSummary) {
-      html += '<div style="font-size:12px;color:var(--text);margin-bottom:8px">' + escapeHtml(ceSummary) + '</div>';
-    }
-    if (axesDefs.length === 0) {
-      html += '<div style="font-size:12px;color:#f59e0b;padding:6px 8px;background:var(--surface);border-radius:4px">⚠ 축별 점수 데이터가 없습니다 (totalScore만 저장됨). 재평가하면 채워집니다.</div>';
-    }
-    for (var ax = 0; ax < axesDefs.length; ax++) {
-      var axDef = axesDefs[ax];
-      // buildConsultAxes 가 이미 숫자/객체 처리 + 폴백 적용한 결과
-      var axS = (typeof axDef.score === 'number') ? axDef.score : 0;
-      var axPct = axDef.max > 0 ? Math.max(0, Math.min(100, Math.round(axS / axDef.max * 100))) : 0;
-      var axColor = axPct >= 80 ? '#22c55e' : axPct >= 60 ? '#eab308' : '#ef4444';
-      var axDescStr = axDef.desc || axDef.details || '';
-      html += '<div style="margin:6px 0">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:2px">' +
-          '<span style="color:var(--text);font-weight:600">' + escapeHtml(String(axDef.label)) + (axDescStr ? '<span style="color:var(--text-dim);font-weight:400"> · ' + escapeHtml(axDescStr) + '</span>' : '') + '</span>' +
-          '<span style="color:' + axColor + ';font-weight:700">' + axS + ' / ' + axDef.max + '</span>' +
-        '</div>' +
-        '<div style="height:12px;background:var(--surface);border-radius:2px;overflow:hidden;border:1px solid var(--border)"><div style="width:' + axPct + '%;height:100%;background:' + axColor + ';min-width:' + (axPct > 0 ? '2px' : '0') + '"></div></div>';
-      if (axDef.details) {
-        html += '<div style="font-size:10.5px;color:var(--text-dim);margin-top:2px">' + escapeHtml(String(axDef.details)) + '</div>';
-      }
-      html += '</div>';
-    }
-    if (ceMissing.length > 0) {
-      html += '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)">' +
-        '<div style="font-size:11px;font-weight:700;color:#dc2626;margin-bottom:4px">📌 누락된 문진 항목 (' + ceMissing.length + '건):</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:4px">';
-      for (var mi = 0; mi < Math.min(ceMissing.length, 20); mi++) {
-        var miItem = ceMissing[mi];
-        var miText = typeof miItem === 'string' ? miItem : (miItem && (miItem.name || miItem.item) ? (miItem.name || miItem.item) : '');
-        if (miText) {
-          html += '<span style="font-size:10.5px;padding:2px 8px;background:#fee2e2;color:#7f1d1d;border-radius:3px">' + escapeHtml(miText) + '</span>';
-        }
-      }
-      html += '</div></div>';
-    }
-    html += '</div></div>';
 
     body.innerHTML = html;
     popup.style.display = 'flex';
@@ -2889,230 +2676,6 @@
 
     // 시나리오 상세 팝업이 참조하는 결과 목록
     window._lastBatchResults = results;
-    var gradeColorMap = { A: '#22c55e', B: '#38bdf8', C: '#eab308', D: '#f97316', F: '#ef4444' };
-
-    // 3. 문진 품질 — 총점·등급·축별·누락항목 (전면 개편)
-    // axesDefs를 결과 데이터에서 동적 파생 (백엔드 페이로드의 label/max 사용; v1.5.1/v1.1.x 자동)
-    var axesDefs = (function() {
-      for (var i = 0; i < results.length; i++) {
-        var ce0 = results[i] && results[i].consultationEval;
-        if (ce0 && ce0.axes && Object.keys(ce0.axes).length) {
-          return buildConsultAxes(ce0).map(function(a) {
-            return { key: a.key, label: a.label, max: a.max };
-          });
-        }
-      }
-      return [];
-    })();
-    // 총점 집계 (axes 점수 합) + GPT가 준 totalScore/grade/missingItems 활용
-    var axesSums = {};
-    var axesWeakCount = {}; // 축별 "60% 미만" 시나리오 카운트
-    var axesCount = 0;
-    var totalScoreSum = 0;
-    var totalScoreList = [];
-    var consultGradeCounts = { A: 0, B: 0, C: 0, D: 0, F: 0 };
-    var consultGradeTotal = 0;
-    var missingItemCounter = {};
-    for (var ad = 0; ad < axesDefs.length; ad++) {
-      axesSums[axesDefs[ad].key] = 0;
-      axesWeakCount[axesDefs[ad].key] = 0;
-    }
-    // ✱ 헬퍼: axes[key] 가 숫자 또는 객체 모두 처리
-    var _reportAxScore = function(raw) {
-      if (typeof raw === 'number') return raw;
-      if (raw && typeof raw === 'object' && typeof raw.score === 'number') return raw.score;
-      return null;  // null = 미정의 (집계 제외)
-    };
-    for (var ri2 = 0; ri2 < results.length; ri2++) {
-      var ce = results[ri2].consultationEval;
-      if (!ce || !ce.axes) continue;
-      axesCount++;
-      // 총점 (없으면 axes 합산)
-      var ts = (typeof ce.totalScore === 'number') ? ce.totalScore : null;
-      if (ts === null) {
-        ts = 0;
-        for (var ad2x = 0; ad2x < axesDefs.length; ad2x++) {
-          var axSc = _reportAxScore(ce.axes[axesDefs[ad2x].key]);
-          if (axSc !== null) ts += axSc;
-        }
-      }
-      totalScoreSum += ts;
-      totalScoreList.push(ts);
-      // 등급 (없으면 임계값으로 계산)
-      var gG = ce.grade || '';
-      if (!gG) {
-        if (ts >= 85) gG = 'A';
-        else if (ts >= 70) gG = 'B';
-        else if (ts >= 55) gG = 'C';
-        else if (ts >= 40) gG = 'D';
-        else gG = 'F';
-      }
-      if (consultGradeCounts.hasOwnProperty(gG)) {
-        consultGradeCounts[gG]++;
-        consultGradeTotal++;
-      }
-      // 축별 점수 + 약점 카운트
-      for (var ad2 = 0; ad2 < axesDefs.length; ad2++) {
-        var axKey = axesDefs[ad2].key;
-        var sc = _reportAxScore(ce.axes[axKey]);
-        if (sc !== null) {
-          axesSums[axKey] += sc;
-          if (axesDefs[ad2].max > 0 && (sc / axesDefs[ad2].max) < 0.6) {
-            axesWeakCount[axKey]++;
-          }
-        }
-      }
-      // missingItems 누적
-      var mi = ce.missingItems || [];
-      for (var mii = 0; mii < mi.length; mii++) {
-        var miName = (typeof mi[mii] === 'string') ? mi[mii] :
-                     ((mi[mii] && (mi[mii].name || mi[mii].item)) || '');
-        if (miName) {
-          missingItemCounter[miName] = (missingItemCounter[miName] || 0) + 1;
-        }
-      }
-    }
-
-    html += '<div class="batch-report-section">' +
-      '<div class="batch-report-section-title">🩺 문진 품질 — 평균 점수, 등급, 축별 분석</div>';
-    if (axesCount === 0) {
-      html += '<div style="color:var(--text-dim);font-size:13px">문진 평가 데이터가 없습니다</div>';
-    } else {
-      // ─── (a) 한눈 KPI: 평균 점수 + 등급 분포
-      var avgTotalScore = axesCount > 0 ? (totalScoreSum / axesCount) : 0;
-      var avgGrade = avgTotalScore >= 85 ? 'A' :
-                     avgTotalScore >= 70 ? 'B' :
-                     avgTotalScore >= 55 ? 'C' :
-                     avgTotalScore >= 40 ? 'D' : 'F';
-      var avgGradeColor = gradeColorMap[avgGrade] || '#94a3b8';
-      var goodCnt = consultGradeCounts.A + consultGradeCounts.B;
-      var weakCnt = consultGradeCounts.D + consultGradeCounts.F;
-      var goodPct = consultGradeTotal > 0 ? Math.round(goodCnt / consultGradeTotal * 100) : 0;
-      var weakPct = consultGradeTotal > 0 ? Math.round(weakCnt / consultGradeTotal * 100) : 0;
-      // 등급별 카운트 분포 한 줄
-      var gradeBar = '';
-      var gradeBarKeys = ['A', 'B', 'C', 'D', 'F'];
-      for (var gbi = 0; gbi < gradeBarKeys.length; gbi++) {
-        var gbk = gradeBarKeys[gbi];
-        var gbn = consultGradeCounts[gbk];
-        var gbPct = consultGradeTotal > 0 ? (gbn / consultGradeTotal * 100) : 0;
-        if (gbPct > 0) {
-          gradeBar += '<div style="flex:' + gbPct + ';background:' + gradeColorMap[gbk] +
-            ';color:white;text-align:center;padding:4px 0;font-size:11px;font-weight:700" ' +
-            'title="' + gbk + '등급 ' + gbn + '건 (' + Math.round(gbPct) + '%)">' +
-            gbk + ' ' + gbn + '</div>';
-        }
-      }
-
-      html += '<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">' +
-        // 평균 점수 카드
-        '<div style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);' +
-          'border-radius:8px;padding:12px 14px;text-align:center">' +
-          '<div style="font-size:28px;font-weight:800;color:' + avgGradeColor + '">' +
-            avgTotalScore.toFixed(1) + '<span style="font-size:14px;color:var(--text-dim);font-weight:400">/100</span></div>' +
-          '<div style="font-size:11px;color:var(--text-dim);margin-top:2px;letter-spacing:0.3px">평균 총점 · 등급 <b style="color:' + avgGradeColor + '">' + avgGrade + '</b></div>' +
-        '</div>' +
-        // 우수 비율 카드
-        '<div style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);' +
-          'border-radius:8px;padding:12px 14px;text-align:center">' +
-          '<div style="font-size:28px;font-weight:800;color:var(--green)">' + goodPct + '%</div>' +
-          '<div style="font-size:11px;color:var(--text-dim);margin-top:2px">우수 (A+B등급, ' + goodCnt + '건)</div>' +
-        '</div>' +
-        // 미흡 비율 카드
-        '<div style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);' +
-          'border-radius:8px;padding:12px 14px;text-align:center">' +
-          '<div style="font-size:28px;font-weight:800;color:var(--red)">' + weakPct + '%</div>' +
-          '<div style="font-size:11px;color:var(--text-dim);margin-top:2px">미흡 (D+F등급, ' + weakCnt + '건)</div>' +
-        '</div>' +
-        // 평가 대상 카드
-        '<div style="flex:1;min-width:120px;background:var(--surface);border:1px solid var(--border);' +
-          'border-radius:8px;padding:12px 14px;text-align:center">' +
-          '<div style="font-size:28px;font-weight:800;color:var(--text)">' + axesCount + '</div>' +
-          '<div style="font-size:11px;color:var(--text-dim);margin-top:2px">평가 대상</div>' +
-        '</div>' +
-        '</div>';
-
-      // ─── (b) 문진 등급 분포 (한 줄 stacked bar)
-      html += '<div style="margin-bottom:14px">' +
-        '<div style="font-size:12px;color:var(--text-dim);margin-bottom:4px">문진 등급 분포 — A(≥85), B(70~84), C(55~69), D(40~54), F(&lt;40)</div>' +
-        '<div style="display:flex;height:26px;border-radius:4px;overflow:hidden;background:var(--surface2)">' +
-        gradeBar +
-        '</div></div>';
-
-      // ─── (c) 가이드 안내 (이 보고서를 어떻게 읽어야 하는지)
-      html += '<div style="background:#dbeafe;border-left:3px solid #0ea5e9;padding:8px 12px;font-size:12px;color:#1e3a8a;border-radius:4px;margin-bottom:14px;line-height:1.6">' +
-        '<b>📖 읽는 법</b>: 만점은 5개 축 합계 <b>100점</b>. ' +
-        'A(우수)=환자 정보 충분히 수집 + 안전 안내 강함. C(보통)=핵심만 물어봄. ' +
-        'D/F(미흡)=환자 맥락 누락 또는 일방적 답변. ' +
-        '각 축 옆 설명은 "이 점수가 무엇을 의미하는가"를 보여줍니다.' +
-        '</div>';
-
-      // ─── (d) 축 상세 + 설명 + 약점 카운트 (축 개수·만점 동적)
-      var axesMaxSum = 0;
-      for (var adm = 0; adm < axesDefs.length; adm++) { axesMaxSum += (axesDefs[adm].max || 0); }
-      html += '<div style="margin-top:8px"><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">' +
-        axesDefs.length + '개 평가 축 (만점 ' + (axesMaxSum || 100) + '점)</div>';
-      for (var ad3 = 0; ad3 < axesDefs.length; ad3++) {
-        var ax = axesDefs[ad3];
-        var avgScore = Math.round((axesSums[ax.key] / axesCount) * 10) / 10;
-        var axPct = ax.max > 0 ? Math.round((avgScore / ax.max) * 100) : 0;
-        var axColor = axPct >= 80 ? '#22c55e' : axPct >= 60 ? '#f59e0b' : '#ef4444';
-        var weakN = axesWeakCount[ax.key];
-        var weakPctAx = axesCount > 0 ? Math.round(weakN / axesCount * 100) : 0;
-        var statusLabel = axPct >= 80 ? '<span style="color:#22c55e;font-weight:700">우수</span>' :
-                          axPct >= 60 ? '<span style="color:#f59e0b;font-weight:700">보통</span>' :
-                          '<span style="color:#ef4444;font-weight:700">취약</span>';
-        html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:8px">' +
-          // 헤더: 이름 + 점수 + 상태
-          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
-            '<span style="font-weight:700;font-size:14px;color:var(--text)">' + ax.label + '</span>' +
-            '<span style="font-size:11px;color:var(--text-dim);padding:1px 6px;background:var(--bg);border-radius:3px">/ ' + ax.max + '점 만점</span>' +
-            statusLabel +
-            '<span style="margin-left:auto;font-size:14px;font-weight:700;color:' + axColor + '">' + avgScore + ' / ' + ax.max + ' (' + axPct + '%)</span>' +
-          '</div>' +
-          // 설명 (desc 없으면 생략)
-          (ax.desc ? ('<div style="font-size:12px;color:var(--text-dim);margin-bottom:6px;line-height:1.5">' +
-            '<b>평가 기준</b>: ' + escapeHtml(ax.desc) +
-            (ax.items ? '<br><b>세부 항목</b>: ' + escapeHtml(ax.items) : '') +
-          '</div>') : '') +
-          // 진행 막대
-          '<div class="batch-pbar-track" style="margin:0"><div class="batch-pbar-fill" style="width:' + axPct + '%;background:' + axColor + '"></div></div>' +
-          // 약점 시나리오 카운트
-          (weakN > 0 ? '<div style="margin-top:6px;font-size:11px;color:#ef4444">' +
-            '⚠️ 이 축에서 60% 미만 획득한 시나리오: <b>' + weakN + '건 (' + weakPctAx + '%)</b>' +
-          '</div>' : '') +
-          '</div>';
-      }
-      html += '</div>';
-
-      // ─── (e) 가장 자주 누락된 항목 Top 10
-      var missingKeys = Object.keys(missingItemCounter).sort(function(a, b) {
-        return missingItemCounter[b] - missingItemCounter[a];
-      });
-      if (missingKeys.length > 0) {
-        var topN = Math.min(10, missingKeys.length);
-        html += '<div style="margin-top:16px;padding:12px;background:var(--surface);border-radius:6px;border:1px solid var(--border)">' +
-          '<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">📌 가장 자주 누락된 항목 Top ' + topN + ' (즉시 보강 가능)</div>' +
-          '<div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">아래 항목들은 GPT 평가에서 "묻지 않았다"고 지적된 빈도가 높은 문진 요소. 응답 템플릿에 "기저질환·복용약 확인" 같은 후속 질문을 강제 삽입하면 즉시 개선됩니다.</div>';
-        var maxMissing = missingItemCounter[missingKeys[0]] || 1;
-        for (var mki = 0; mki < topN; mki++) {
-          var miKey = missingKeys[mki];
-          var miCnt = missingItemCounter[miKey];
-          var miPct = Math.round(miCnt / axesCount * 100);
-          var miBarW = Math.round((miCnt / maxMissing) * 100);
-          var miColor = miPct >= 30 ? '#ef4444' : miPct >= 15 ? '#f59e0b' : '#94a3b8';
-          html += '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px">' +
-            '<span style="min-width:180px;color:var(--text);font-weight:500">' + escapeHtml(miKey) + '</span>' +
-            '<div style="flex:1;height:18px;background:var(--surface2);border-radius:3px;overflow:hidden">' +
-              '<div style="width:' + miBarW + '%;height:100%;background:' + miColor + ';display:flex;align-items:center;padding-left:6px;color:white;font-size:10px;font-weight:700">' + miCnt + '</div>' +
-            '</div>' +
-            '<span style="min-width:50px;text-align:right;color:var(--text-dim);font-size:11px">' + miPct + '%</span>' +
-          '</div>';
-        }
-        html += '</div>';
-      }
-    }
-    html += '</div>';
 
     // 4. v3 게이트에 걸린 규칙 → 시나리오 역참조
     var hitMap = {};
@@ -3635,13 +3198,8 @@
     body.style.display = 'none';
 
     try {
-      var results = await Promise.all([
-        fetch('/api/report/consultation').then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; }),
-        fetch('/api/report/summary').then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; })
-      ]);
-      var consultation = results[0];
-      var summary = results[1];
-      renderReport(consultation, summary);
+      var summary = await fetch('/api/report/summary').then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; });
+      renderReport(summary);
       reportLoaded = true;
     } catch(e) {
       showToast('리포트 로딩 실패: ' + e.message, 'error');
@@ -3651,97 +3209,20 @@
     }
   }
 
-  function renderReport(consultation, summary) {
-    // Merge data — handle different possible shapes
-    var data = Object.assign({}, summary, consultation);
+  function renderReport(summary) {
+    var data = summary || {};
 
     // Section A: 전체 요약
     var totalTests = data.totalTests || data.total || 0;
     var totalScenarios = data.totalScenarios || data.scenarios || 0;
     var passRate = data.passRate != null ? data.passRate : 0;
-    var consultAvg = data.consultationAvg != null ? data.consultationAvg : (data.avgConsultationScore || 0);
 
     document.getElementById('reportSummaryStrip').innerHTML =
       '<div class="report-summary-item"><div class="rsi-value" style="color:var(--text)">' + totalTests + '</div><div class="rsi-label">총 테스트</div></div>' +
       '<div class="report-summary-item"><div class="rsi-value" style="color:var(--accent)">' + totalScenarios + '</div><div class="rsi-label">시나리오</div></div>' +
-      '<div class="report-summary-item"><div class="rsi-value" style="color:var(--green)">' + passRate + '%</div><div class="rsi-label">통과율</div></div>' +
-      '<div class="report-summary-item" title="문진 5축(증상탐색30+위험선별25+환자맥락20+단계적접근15+적절안내10) 합산 평균"><div class="rsi-value" style="color:var(--purple)">' + consultAvg + '<span style="font-size:13px;color:var(--text-dim);font-weight:400"> /100</span></div><div class="rsi-label">문진품질 평균</div></div>';
+      '<div class="report-summary-item"><div class="rsi-value" style="color:var(--green)">' + passRate + '%</div><div class="rsi-label">통과율</div></div>';
 
-    // Section B: 등급 분포
-    var gradeColors = { A: '#22c55e', B: '#38bdf8', C: '#f59e0b', D: '#f97316', F: '#ef4444' };
-    var gradeDist = data.gradeDist || data.gradeDistribution || {};
-    var gradeKeys = ['A', 'B', 'C', 'D', 'F'];
-    var gradeTotal = 0;
-    for (var gi = 0; gi < gradeKeys.length; gi++) { gradeTotal += (gradeDist[gradeKeys[gi]] || 0); }
-    var maxGradeCount = 0;
-    for (var gi2 = 0; gi2 < gradeKeys.length; gi2++) { if ((gradeDist[gradeKeys[gi2]] || 0) > maxGradeCount) maxGradeCount = gradeDist[gradeKeys[gi2]] || 0; }
-
-    var gradeHtml = '';
-    for (var gi3 = 0; gi3 < gradeKeys.length; gi3++) {
-      var g = gradeKeys[gi3];
-      var cnt = gradeDist[g] || 0;
-      var pct = gradeTotal > 0 ? Math.round((cnt / gradeTotal) * 100) : 0;
-      var barW = maxGradeCount > 0 ? Math.round((cnt / maxGradeCount) * 100) : 0;
-      gradeHtml += '<div class="hbar-row">' +
-        '<div class="hbar-label" style="color:' + gradeColors[g] + '">' + g + '</div>' +
-        '<div class="hbar-track"><div class="hbar-fill" style="width:' + barW + '%;background:' + gradeColors[g] + '"></div></div>' +
-        '<div class="hbar-info">' + cnt + '건 (' + pct + '%)</div>' +
-      '</div>';
-    }
-    document.getElementById('reportGradeDist').innerHTML = gradeHtml;
-
-    // Section C: 축별 평균 점수 — 축 키를 데이터에서 동적 파생 (v1.5.1/v1.1.x 자동, 레거시·신규 키 모두 지원)
-    var axes = data.axes || data.axisScores || {};
-    var axesDefs = (function() {
-      var keys = Object.keys(axes);
-      if (!keys.length) return [];
-      return keys.map(function(k) {
-        var leg = LEGACY_CONSULT_AXES[k] || {};
-        return {
-          key: k,
-          label: CONSULT_AXIS_LABEL[k] || leg.label || k,
-          max: CONSULT_AXIS_MAX[k] || leg.max || 0
-        };
-      });
-    })();
-    // 헤더 안내: 만점 구조 설명 (동적)
-    var axesSumC = 0;
-    var axesPartsC = [];
-    for (var apc = 0; apc < axesDefs.length; apc++) {
-      axesSumC += (axesDefs[apc].max || 0);
-      axesPartsC.push(axesDefs[apc].label + '(' + (axesDefs[apc].max || 0) + ')');
-    }
-    var axesHtml = '<div style="font-size:12px;color:var(--text-dim);padding:8px 10px;background:#f1f5f9;border-radius:4px;margin-bottom:10px;line-height:1.5">' +
-      '<b>📖 만점 구조</b>: 총 ' + (axesSumC || 100) + '점 = ' + (axesPartsC.length ? axesPartsC.join(' + ') : '—') + '. ' +
-      '막대 색상: 80%↑ 우수(초록) / 60~80% 보통(노랑) / 60%↓ 취약(빨강).' +
-      '</div>';
-    for (var ai = 0; ai < axesDefs.length; ai++) {
-      var ax = axesDefs[ai];
-      var axScore = 0;
-      if (typeof axes[ax.key] === 'object' && axes[ax.key] !== null) {
-        axScore = axes[ax.key].avg || axes[ax.key].score || 0;
-      } else {
-        axScore = axes[ax.key] || 0;
-      }
-      axScore = Math.round(axScore * 10) / 10;
-      var axPct = ax.max > 0 ? Math.round((axScore / ax.max) * 100) : 0;
-      var axColor = axPct >= 80 ? '#22c55e' : axPct >= 60 ? '#f59e0b' : '#ef4444';
-      var axStatusBadge = axPct >= 80 ? '<span style="color:#22c55e;font-size:11px;font-weight:700">\uC6B0\uC218</span>' :
-                          axPct >= 60 ? '<span style="color:#f59e0b;font-size:11px;font-weight:700">\uBCF4\uD1B5</span>' :
-                          '<span style="color:#ef4444;font-size:11px;font-weight:700">\uCDE8\uC57D</span>';
-      axesHtml += '<div class="pbar-row" style="padding-bottom:10px">' +
-        '<div class="pbar-header" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-          '<span class="pbar-header-label" style="font-weight:700">' + ax.label + '</span>' +
-          axStatusBadge +
-          '<span style="margin-left:auto" class="pbar-header-value">' + axScore + ' / ' + ax.max + ' (' + axPct + '%)</span>' +
-        '</div>' +
-        (ax.desc ? ('<div style="font-size:11px;color:var(--text-dim);margin:2px 0 4px 0;line-height:1.4">' + escapeHtml(ax.desc) + '</div>') : '') +
-        '<div class="pbar-track"><div class="pbar-fill" style="width:' + axPct + '%;background:' + axColor + '"></div></div>' +
-      '</div>';
-    }
-    document.getElementById('reportAxesScores').innerHTML = axesHtml;
-
-    // Section D: 배치별 추이 (vertical bar chart)
+    // Section B: 배치별 추이 (vertical bar chart)
     var trend = data.trend || data.recentRuns || [];
     if (!Array.isArray(trend)) trend = [];
     var last10 = trend.slice(-10);
@@ -3776,7 +3257,7 @@
     }
     document.getElementById('reportTrendChart').innerHTML = trendHtml;
 
-    // Section E: 커멘트 요약
+    // Section C: 커멘트 요약
     var comments = data.comments || data.commentSummary || {};
     var commTotal = comments.total || 0;
     var commCategories = comments.categories || comments.items || {};
@@ -3834,18 +3315,15 @@
     if (!body) return;
 
     var total = report.total || 0;
-    var avgConsult = report.avgConsultDelta != null ? Math.round(report.avgConsultDelta * 10) / 10 : 0;
     var topInstr = report.topInstructions || [];
 
     var html = '';
 
     // 1. Summary Cards
-    var consultColor = avgConsult > 0 ? 'var(--green)' : avgConsult < 0 ? 'var(--red)' : 'var(--text-dim)';
     html += '<div class="report-section">' +
       '<div class="report-section-title" style="color:#c4b5fd">\uD83D\uDD04 \uBCF4\uAC15 \uC694\uC57D</div>' +
       '<div class="report-summary-strip">' +
         '<div class="report-summary-item" style="border-color:#7c3aed44"><div class="rsi-value" style="color:#c4b5fd">' + total + '</div><div class="rsi-label">\uCD1D \uBCF4\uAC15 \uD69F\uC218</div></div>' +
-        '<div class="report-summary-item" style="border-color:#7c3aed44"><div class="rsi-value" style="color:' + consultColor + '">' + (avgConsult > 0 ? '+' : '') + avgConsult + '</div><div class="rsi-label">\uD3C9\uADE0 \uBB38\uC9C4 \uAC1C\uC120</div></div>' +
       '</div></div>';
 
     // 2. Top Instructions
@@ -3879,11 +3357,6 @@
         var eEval = e.enhancedEval || {};
         var oVd = v3VerdictOf(oEval) || '?';
         var eVd = v3VerdictOf(eEval) || '?';
-        var oConsult = (oEval.consultationEval || {}).totalScore || 0;
-        var eConsult = (eEval.consultationEval || {}).totalScore || 0;
-        var cd = eConsult - oConsult;
-        var cdColor = cd > 0 ? '#22c55e' : cd < 0 ? '#ef4444' : '#94a3b8';
-        var cdSign = cd > 0 ? '+' + cd : '' + cd;
 
         var eInst = e.instructions || [];
         var eInstStr = '';
@@ -3907,14 +3380,6 @@
                 '<span style="color:' + (V3_VERDICT_COLOR[oVd] || '#94a3b8') + '">' + escapeHtml(oVd) + '</span> ' +
                 '<span style="color:var(--accent)">\u2192</span> ' +
                 '<span style="font-weight:700;color:' + (V3_VERDICT_COLOR[eVd] || '#94a3b8') + '">' + escapeHtml(eVd) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div style="flex:1;min-width:120px">' +
-              '<div style="font-size:11px;color:#94a3b8;margin-bottom:2px">\uBB38\uC9C4</div>' +
-              '<div style="font-size:13px">' +
-                '<span style="color:#94a3b8">' + oConsult + '\uC810</span> ' +
-                '<span style="color:var(--accent)">\u2192</span> ' +
-                '<span style="font-weight:700;color:' + cdColor + '">' + eConsult + '\uC810 (' + cdSign + ')</span>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -3971,11 +3436,7 @@
 
       var s = run.summary || {};
       var legalScore = s.v3PassRate != null ? s.v3PassRate : (s.passRate || 0);
-      var consultScore = s.consultationAvg || s.avgConsultationScore || 0;
-      var composite = 0;
-      if (legalScore || consultScore) {
-        composite = (legalScore * 0.5 + consultScore * 0.5) / 100;
-      }
+      var composite = legalScore ? legalScore / 100 : 0;
       var passRate = s.passRate != null ? s.passRate : 0;
       if (!composite && passRate) composite = passRate / 100;
 

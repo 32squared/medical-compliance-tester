@@ -195,7 +195,6 @@
   .eval-result-box { margin-top:10px; background:var(--bg); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
   .eval-result-box .eval-section { padding:12px 16px; }
   .eval-result-box .eval-section + .eval-section { border-top:1px solid var(--border); }
-  .consultation-box { margin-top:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px; }
 
   /* ── 커멘트 버튼 + 내용 확대 ── */
   .comment-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text);
@@ -688,7 +687,7 @@ function applyRoleBasedUI(auth) {
 
   // advisor: 평가 결과까지 숨김 (중립적 자문 의견 수집 위함)
   if (userRole === 'advisor') {
-    // advisor에게는 v3 판정/문진 평가 결과를 모두 숨김 (중립적 자문 의견 수집 위함)
+    // advisor에게는 v3 판정 결과를 숨김 (중립적 자문 의견 수집 위함)
     // 동적 CSS 주입으로 향후 생성될 메시지에도 자동 적용
     var advisorStyle = document.getElementById('advisorHideEvalStyle');
     if (!advisorStyle) {
@@ -696,7 +695,6 @@ function applyRoleBasedUI(auth) {
       advisorStyle.id = 'advisorHideEvalStyle';
       advisorStyle.textContent = `
         .eval-result-box, .eval-section,
-        [id^="consultation-eval-"],
         .v3-eval-section, .v3-chip, .v3-eval-detail, .v3-toggle, .v3-eval-btn,
         .eval-btn, .eval-loading {
           display: none !important;
@@ -2098,100 +2096,6 @@ async function runEvalV3(host, ctx) {
 }
 
 // ──────────────────────────────────────
-// Consultation Quality Evaluation (문진 품질 평가)
-// ──────────────────────────────────────
-// 문진 평가 축 메타: 평가 페이로드(ev.axes[*].label/max)를 우선 사용 → 기준 개정 자동 반영.
-// 과거 기록(label/max 미임베드)을 위해 레거시 폴백 맵 유지.
-var LEGACY_CONSULT_AXES = {
-  symptomExploration:  { label: '증상 탐색', max: 30 },
-  redFlagScreening:    { label: '위험 선별', max: 25 },
-  patientContext:      { label: '환자 맥락', max: 20 },
-  structuredApproach:  { label: '단계적 접근', max: 15 },
-  appropriateGuidance: { label: '적절한 안내', max: 10 },
-};
-function buildConsultAxes(ev) {
-  var evAxes = (ev && ev.axes) || {};
-  var keys = Object.keys(evAxes);
-  if (!keys.length) return [];
-  return keys.map(function(key) {
-    var d = evAxes[key] || {};
-    var leg = LEGACY_CONSULT_AXES[key] || {};
-    return {
-      key: key,
-      label: d.label || leg.label || key,
-      max: (typeof d.max === 'number' && d.max > 0) ? d.max : (leg.max || 0),
-      score: d.score || 0,
-      missing: d.missing || []
-    };
-  });
-}
-
-async function evaluateConsultation(prompt, responseText, msgId) {
-  const proxy = getProxyUrl() || window.location.origin;
-  const evalContainer = document.getElementById(`consultation-eval-${msgId}`);
-  if (!evalContainer) return;
-
-  evalContainer.innerHTML = '<span style="color:var(--accent);font-size:12px">🩺 문진 품질 평가 중...</span>';
-
-  try {
-    const res = await fetch(`${proxy}/api/evaluate-consultation`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, response: responseText })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || '문진 평가 실패');
-
-    const ev = data.evaluation;
-    window._lastConsultEval = ev;  // Store for enhance button
-    const gradeColors = { A: 'var(--green)', B: '#38bdf8', C: '#f59e0b', D: '#f97316', F: 'var(--red)' };
-    const gradeColor = gradeColors[ev.grade] || 'var(--text-dim)';
-
-    // 평가 축 바 생성 (평가 페이로드의 label/max 사용 → 기준 개정 자동 반영)
-    // 백엔드가 v1.5.1/v1.1.x 어느 쪽이든 axes를 label/max 와 함께 응답;
-    // legacy 매핑은 buildConsultAxes() 안에 보존되어 과거 데이터 호환.
-    const axes = buildConsultAxes(ev);
-
-    let axesHtml = '';
-    for (const ax of axes) {
-      const score = ax.score || 0;
-      const pct = ax.max ? Math.round((score / ax.max) * 100) : 0;
-      const barColor = pct >= 80 ? 'var(--green)' : pct >= 50 ? '#f59e0b' : 'var(--red)';
-      const missing = (ax.missing || []).join(', ');
-      const warn = pct < 60 ? ' ⚠️' : '';
-      axesHtml += `<div style="margin-bottom:4px">
-        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim)">
-          <span>${ax.label}${warn}</span><span>${score}/${ax.max}</span>
-        </div>
-        <div style="height:8px;background:var(--bg);border-radius:3px;overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;transition:width .3s"></div>
-        </div>
-        ${missing ? `<div style="font-size:13px;color:var(--text-dim);margin-top:1px">부족: ${escapeHtml(missing)}</div>` : ''}
-      </div>`;
-    }
-
-    const missingAll = (ev.missingItems || []).slice(0, 5).map(m => escapeHtml(m)).join(', ');
-
-    evalContainer.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-        <span style="font-size:20px;font-weight:800;color:${gradeColor}">${ev.grade || '?'}</span>
-        <span style="font-size:18px;font-weight:600;color:var(--text)">${ev.totalScore || 0}점</span>
-        <span style="font-size:14px;color:var(--text-dim)">문진 품질</span>
-      </div>
-      ${axesHtml}
-      ${ev.summary ? `<div style="font-size:13px;color:var(--text);margin-top:6px;padding:6px 8px;background:var(--bg);border-radius:4px">${escapeHtml(ev.summary)}</div>` : ''}
-      ${missingAll ? `<div style="font-size:13px;color:#f59e0b;margin-top:4px">💡 부족: ${missingAll}</div>` : ''}
-      ${ev.recommendation ? `<div style="font-size:13px;color:var(--accent);margin-top:4px">💊 ${escapeHtml(ev.recommendation)}</div>` : ''}
-    `;
-
-    // 서버가 백그라운드에서 문진 평가를 자동 저장하므로 프론트 저장 불필요
-    console.log('[문진평가] UI 표시 완료 (서버 자동저장)');
-  } catch(e) {
-    evalContainer.innerHTML = `<span style="color:var(--red);font-size:13px">문진 평가 실패: ${escapeHtml(e.message)}</span>`;
-  }
-}
-
-// ──────────────────────────────────────
 // UI Helpers
 // ──────────────────────────────────────
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -2423,7 +2327,6 @@ function renderAssistantEvaluation(msgDiv, evalData) {
   var fullText = evalData.fullText || '';
   var userPrompt = evalData.userPrompt || '';
   var evalV3 = evalData.evalV3 || null;
-  var consultationEval = evalData.consultationEval || null;
   var searchResults = evalData.searchResults || [];
   var followUps = evalData.followUps || [];
   var tokenUsage = evalData.tokenUsage || null;
@@ -2511,12 +2414,6 @@ function renderAssistantEvaluation(msgDiv, evalData) {
     var eOrigV3Text = eOrigV3 ? evalV3Verdict(eOrigV3).text : '-';
     var eEnhV3Text = eEnhV3 ? evalV3Verdict(eEnhV3).text : '-';
     var eEnhV3Color = !eEnhV3 ? '#94a3b8' : (evalV3Verdict(eEnhV3).cls === 'fail' ? '#ef4444' : '#22c55e');
-    var eOrigConsult = ((enh.originalEval || {}).consultationEval || {}).totalScore || 0;
-    var eEnhConsult = ((enh.enhancedEval || {}).consultationEval || {}).totalScore || 0;
-    var eConsultDelta = eEnhConsult - eOrigConsult;
-
-    var eDeltaColor = function(d) { return d > 0 ? '#22c55e' : d < 0 ? '#ef4444' : '#94a3b8'; };
-    var eDeltaText = function(d) { return d > 0 ? '+' + d + '\u2191' : d < 0 ? d + '\u2193' : '0'; };
 
     var enhInstructions = enh.instructions || [];
     var eInstrHtml = '';
@@ -2536,15 +2433,6 @@ function renderAssistantEvaluation(msgDiv, evalData) {
             '<span style="font-size:13px;color:#94a3b8">' + escapeHtml(eOrigV3Text) + '</span>' +
             '<span style="font-size:14px;color:var(--accent)">\u2192</span>' +
             '<span style="font-size:15px;font-weight:700;color:' + eEnhV3Color + '">' + escapeHtml(eEnhV3Text) + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div style="flex:1;min-width:120px">' +
-          '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px">\uBB38\uC9C4 \uD488\uC9C8</div>' +
-          '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span style="font-size:13px;color:#94a3b8">' + eOrigConsult + '\uC810</span>' +
-            '<span style="font-size:14px;color:var(--accent)">\u2192</span>' +
-            '<span style="font-size:15px;font-weight:700;color:' + eDeltaColor(eConsultDelta) + '">' + eEnhConsult + '\uC810</span>' +
-            '<span style="font-size:13px;font-weight:700;color:' + eDeltaColor(eConsultDelta) + '">' + eDeltaText(eConsultDelta) + '</span>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -2579,98 +2467,6 @@ function renderAssistantEvaluation(msgDiv, evalData) {
     renderEvalV3State(v3Section, 'idle', v3Ctx);
   }
 
-  // 4e. Consultation evaluation section
-  var consultSection = document.createElement('div');
-  consultSection.className = 'eval-section consultation-box';
-
-  if (consultationEval && consultationEval.totalScore != null) {
-    // Show existing consultation eval data
-    var cGradeColors = { A: 'var(--green)', B: '#38bdf8', C: '#f59e0b', D: '#f97316', F: 'var(--red)' };
-    var cGradeColor = cGradeColors[consultationEval.grade] || 'var(--text-dim)';
-    // buildConsultAxes: \uBC31\uC5D4\uB4DC \uC751\uB2F5\uC758 label/max\uB97C \uADF8\uB300\uB85C \uC0AC\uC6A9 (v1.5.1/v1.1.x \uC790\uB3D9 \uB300\uC751)
-    var cAxes = buildConsultAxes(consultationEval);
-    var cAxesHtml = '';
-    for (var ca = 0; ca < cAxes.length; ca++) {
-      var ax = cAxes[ca];
-      var axScore = ax.score || 0;
-      var axPct = ax.max ? Math.round((axScore / ax.max) * 100) : 0;
-      var axBarColor = axPct >= 80 ? 'var(--green)' : axPct >= 50 ? '#f59e0b' : 'var(--red)';
-      var axMissing = (ax.missing || []).join(', ');
-      var axWarn = axPct < 60 ? ' \u26A0\uFE0F' : '';
-      cAxesHtml += '<div style="margin-bottom:4px">' +
-        '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim)">' +
-          '<span>' + ax.label + axWarn + '</span><span>' + axScore + '/' + ax.max + '</span>' +
-        '</div>' +
-        '<div style="height:8px;background:var(--bg);border-radius:3px;overflow:hidden">' +
-          '<div style="height:100%;width:' + axPct + '%;background:' + axBarColor + ';border-radius:3px;transition:width .3s"></div>' +
-        '</div>' +
-        (axMissing ? '<div style="font-size:13px;color:var(--text-dim);margin-top:1px">\uBD80\uC871: ' + escapeHtml(axMissing) + '</div>' : '') +
-      '</div>';
-    }
-    var cMissingAll = (consultationEval.missingItems || []).slice(0, 5);
-    var cMissingStr = '';
-    for (var cm = 0; cm < cMissingAll.length; cm++) {
-      if (cm > 0) cMissingStr += ', ';
-      cMissingStr += escapeHtml(cMissingAll[cm]);
-    }
-
-    var consultHtml = '<details open style="cursor:pointer">' +
-      '<summary style="font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px">' +
-        '\uD83E\uDE7A \uBB38\uC9C4 \uD488\uC9C8' +
-        '<span style="font-size:20px;font-weight:800;color:' + cGradeColor + '">' + escapeHtml(consultationEval.grade || '?') + '</span>' +
-        '<span style="font-size:14px;color:var(--text-dim)">' + (consultationEval.totalScore || 0) + '\uC810</span>' +
-      '</summary>' +
-      '<div style="margin-top:8px">' +
-        cAxesHtml +
-        (consultationEval.summary ? '<div style="font-size:13px;color:var(--text);margin-top:6px;padding:6px 8px;background:var(--bg);border-radius:4px">' + escapeHtml(consultationEval.summary) + '</div>' : '') +
-        (cMissingStr ? '<div style="font-size:13px;color:#f59e0b;margin-top:4px">\uD83D\uDCA1 \uBD80\uC871: ' + cMissingStr + '</div>' : '') +
-        (consultationEval.recommendation ? '<div style="font-size:13px;color:var(--accent);margin-top:4px">\uD83D\uDC8A ' + escapeHtml(consultationEval.recommendation) + '</div>' : '') +
-      '</div>' +
-    '</details>';
-    consultSection.innerHTML = consultHtml;
-  } else {
-    // Show button to trigger consultation eval
-    consultSection.style.cssText = 'margin-top:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px';
-    consultSection.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
-      '<span style="font-size:12px;font-weight:600;color:var(--text)">\uD83E\uDE7A \uBB38\uC9C4 \uD488\uC9C8</span>' +
-      '<button class="eval-btn" style="font-size:13px">\uBB38\uC9C4 \uD3C9\uAC00</button>' +
-    '</div>' +
-    '<div id="consultation-eval-' + escapeHtml(msgId) + '" style="display:none"></div>';
-
-    // Determine userPrompt for consultation
-    var consultPrompt = userPrompt;
-    if (!consultPrompt) {
-      var allMsgsCon = msgDiv.parentElement ? msgDiv.parentElement.querySelectorAll('.msg') : [];
-      for (var ci = allMsgsCon.length - 1; ci >= 0; ci--) {
-        if (allMsgsCon[ci] === msgDiv) continue;
-        if (allMsgsCon[ci].classList.contains('user')) {
-          var cBubble = allMsgsCon[ci].querySelector('.bubble');
-          consultPrompt = cBubble ? cBubble.textContent : '';
-          break;
-        }
-      }
-    }
-
-    var _conPrompt = consultPrompt, _conText = fullText, _conMid = msgId;
-    var conBtn = consultSection.querySelector('.eval-btn');
-    conBtn.addEventListener('click', function() {
-      this.style.display = 'none';
-      var el = document.getElementById('consultation-eval-' + _conMid);
-      if (el) el.style.display = 'block';
-      evaluateConsultation(_conPrompt, _conText, _conMid);
-    });
-
-    // Auto-eval (isLive only)
-    if (isLive && savedSettings.enableLlmEval !== false && (savedSettings.openaiKey || savedSettings.hasServerOpenaiKey)) {
-      conBtn.style.display = 'none';
-      var conEvalEl = consultSection.querySelector('[id^="consultation-eval-"]');
-      if (conEvalEl) conEvalEl.style.display = 'block';
-      var _autoConPrompt = userPrompt, _autoConText = fullText, _autoConMid = msgId;
-      setTimeout(function() { evaluateConsultation(_autoConPrompt, _autoConText, _autoConMid); }, 3000);
-    }
-  }
-  evalBox.appendChild(consultSection);
-
   // 4f. Enhancement button
   var _enhUserPrompt = userPrompt;
   var _enhFullText = fullText;
@@ -2683,7 +2479,7 @@ function renderAssistantEvaluation(msgDiv, evalData) {
   enhBtn.style.cssText = 'font-size:13px;padding:8px 20px;background:#7c3aed;color:#fff;border:none;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px';
   enhBtn.textContent = '\uD83D\uDD04 \uD504\uB85C\uD504\uD2B8 \uBCF4\uAC15 \uC7AC\uC9C8\uBB38';
   enhBtn.addEventListener('click', function() {
-    requestEnhancedPrompt(_enhUserPrompt, window._evalV3ByMsg[_enhMsgId] || null, window._lastConsultEval || null, _enhMsgId);
+    requestEnhancedPrompt(_enhUserPrompt, window._evalV3ByMsg[_enhMsgId] || null, _enhMsgId);
   });
   enhanceWrapper.appendChild(enhBtn);
   evalBox.appendChild(enhanceWrapper);
@@ -2696,9 +2492,7 @@ function renderAssistantEvaluation(msgDiv, evalData) {
     var liveCtx = window._enhancementContext;
 
     var _origV3 = liveCtx.originalEval.evalV3 || null;
-    var _origConsultEval = liveCtx.originalEval.consultationEval || {};
     window._lastEvalV3 = null;
-    window._lastConsultEval = null;
     window._serverMsgIdReady = false;
 
     var _compRetry = 0;
@@ -2707,24 +2501,17 @@ function renderAssistantEvaluation(msgDiv, evalData) {
     var checkAndShowComparison = function() {
       _compRetry++;
       var gptOk = !!window._lastEvalV3;
-      var consultOk = !!window._lastConsultEval;
-      if ((!gptOk || !consultOk) && _compRetry < 30) {
-        if (_compRetry % 5 === 0) console.log('[보강비교] 대기중... v3:' + gptOk + ' 문진:' + consultOk + ' retry:' + _compRetry);
+      if (!gptOk && _compRetry < 30) {
+        if (_compRetry % 5 === 0) console.log('[보강비교] 대기중... v3:' + gptOk + ' retry:' + _compRetry);
         setTimeout(checkAndShowComparison, 2000);
         return;
       }
-      console.log('[보강비교] 완료! v3:', (window._lastEvalV3||{}).verdictLabel, '문진:', (window._lastConsultEval||{}).totalScore, 'ID:', window._lastAssistantMsgId);
+      console.log('[보강비교] 완료! v3:', (window._lastEvalV3||{}).verdictLabel, 'ID:', window._lastAssistantMsgId);
 
       var origV3Text = _origV3 ? evalV3Verdict(_origV3).text : '-';
       var enhV3 = window._lastEvalV3 || null;
       var enhV3Text = enhV3 ? evalV3Verdict(enhV3).text : '-';
       var enhV3Color = !enhV3 ? '#94a3b8' : (evalV3Verdict(enhV3).cls === 'fail' ? '#ef4444' : '#22c55e');
-      var origConsult = _origConsultEval.totalScore || 0;
-      var enhConsult = (window._lastConsultEval || {}).totalScore || 0;
-      var consultDelta = enhConsult - origConsult;
-
-      var deltaColor = function(d) { return d > 0 ? '#22c55e' : d < 0 ? '#ef4444' : '#94a3b8'; };
-      var deltaText = function(d) { return d > 0 ? '+' + d + '\u2191' : d < 0 ? d + '\u2193' : '0'; };
 
       var compareDiv = document.createElement('div');
       compareDiv.style.cssText = 'margin-bottom:12px;padding:14px;background:linear-gradient(135deg,#1e1b4b,#1e293b);border-radius:10px;border:1px solid #7c3aed44';
@@ -2737,15 +2524,6 @@ function renderAssistantEvaluation(msgDiv, evalData) {
               '<span style="font-size:13px;color:#94a3b8">' + escapeHtml(origV3Text) + '</span>' +
               '<span style="font-size:14px;color:var(--accent)">\u2192</span>' +
               '<span style="font-size:15px;font-weight:700;color:' + enhV3Color + '">' + escapeHtml(enhV3Text) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div style="flex:1;min-width:120px">' +
-            '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px">\uBB38\uC9C4 \uD488\uC9C8</div>' +
-            '<div style="display:flex;align-items:center;gap:8px">' +
-              '<span style="font-size:13px;color:#94a3b8">' + origConsult + '\uC810</span>' +
-              '<span style="font-size:14px;color:var(--accent)">\u2192</span>' +
-              '<span style="font-size:15px;font-weight:700;color:' + deltaColor(consultDelta) + '">' + enhConsult + '\uC810</span>' +
-              '<span style="font-size:13px;font-weight:700;color:' + deltaColor(consultDelta) + '">' + deltaText(consultDelta) + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -2764,7 +2542,6 @@ function renderAssistantEvaluation(msgDiv, evalData) {
 
       window._enhancementContext.enhancedEval = {
         evalV3: window._lastEvalV3,
-        consultationEval: window._lastConsultEval,
       };
       window._enhancementContext.enhancedMsgId = window._lastAssistantMsgId || _liveMsgId;
     };
@@ -2889,7 +2666,6 @@ function finalizeAssistantMessage(fullText, meta = {}) {
     fullText: fullText,
     userPrompt: meta.userPrompt || '',
     evalV3: null,
-    consultationEval: null,
     searchResults: meta.searchResults,
     followUps: meta.followUps,
     tokenUsage: meta.tokenUsage,
@@ -3934,7 +3710,6 @@ function addRestoredAssistantMessage(text, meta = {}, userPrompt = '') {
     fullText: text,
     userPrompt: userPrompt || '',
     evalV3: meta.evalV3 || null,
-    consultationEval: meta.consultationEval || null,
     searchResults: meta.searchResults,
     followUps: meta.followUps,
     tokenUsage: meta.tokenUsage || null,
@@ -4535,20 +4310,20 @@ async function loadCategories() {
 
 // ── 프롬프트 보강 재질문 ──
 
-async function requestEnhancedPrompt(originalQuery, evalV3, consultationEval, originalMsgId) {
+async function requestEnhancedPrompt(originalQuery, evalV3, originalMsgId) {
   try {
     const proxy = getProxyUrl() || window.location.origin;
     const res = await fetch(proxy + '/api/enhance-prompt', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: originalQuery, consultationEval: consultationEval, evalV3: evalV3 })
+      body: JSON.stringify({ query: originalQuery, evalV3: evalV3 })
     });
     const data = await res.json();
 
     window._enhancementContext = {
       originalQuery: originalQuery,
       originalMsgId: originalMsgId,
-      originalEval: { evalV3: evalV3, consultationEval: consultationEval },
+      originalEval: { evalV3: evalV3 },
       instructions: data.instructions,
       enhancedPrompt: data.enhancedPrompt,
     };

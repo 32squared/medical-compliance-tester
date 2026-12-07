@@ -89,12 +89,6 @@ async function delay(ms) {
   await page.screenshot({ path: path.join(OUT, '07_guidelines.png') });
   console.log('07_guidelines.png saved');
 
-  // ⑧ 문진 평가 기준
-  await page.goto(BASE + '/criteria', { waitUntil: 'networkidle0' });
-  await delay(1000);
-  await page.screenshot({ path: path.join(OUT, '08_criteria.png') });
-  console.log('08_criteria.png saved');
-
   await browser.close();
   console.log('모든 스크린샷 저장 완료:', OUT);
 })().catch(e => { console.error(e); process.exit(1); });

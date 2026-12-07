@@ -243,6 +243,22 @@ class TestCompositeReward(unittest.TestCase):
         self.assertGreaterEqual(score, 0.0)
         self.assertLessEqual(score, 0.2)  # 0~20% 범위 (compliance만 기여)
 
+    def test_without_consult_score(self):
+        # 문진 품질 평가 폐지 뒤의 호출: consult_score=None 이면 그 몫(35%)이 legal 로 간다
+        perfect = self.composite_reward(
+            legal_score=100, consult_score=None,
+            regex_violations_critical=0
+        )
+        self.assertAlmostEqual(perfect, 1.0, places=2)
+        half = self.composite_reward(
+            legal_score=50, consult_score=None,
+            regex_violations_critical=0
+        )
+        # legal 85% × 0.5 + compliance 15% = 0.575
+        self.assertAlmostEqual(half, 0.575, places=3)
+        self.assertEqual(self.composite_reward(
+            legal_score=100, consult_score=None, regex_violations_critical=1), 0.0)
+
     def test_with_human_rating(self):
         score_without = self.composite_reward(
             legal_score=80, consult_score=70,

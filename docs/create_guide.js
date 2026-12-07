@@ -318,7 +318,6 @@ const doc = new Document({
             new TableRow({ children: [bodyCell("\uC2DC\uB098\uB9AC\uC624 \uAD00\uB9AC", 2400), bodyCell("/manager", 2400), bodyCell("\uD14C\uC2A4\uD2B8 \uC2DC\uB098\uB9AC\uC624 \uB4F1\uB85D/\uD3B8\uC9D1/\uC2E4\uD589", 4560)] }),
             new TableRow({ children: [bodyCell("\uD14C\uC2A4\uD2B8 \uC774\uB825", 2400), bodyCell("/history", 2400), bodyCell("\uBC30\uCE58 \uD14C\uC2A4\uD2B8 \uACB0\uACFC \uC870\uD68C \uBC0F \uBD84\uC11D", 4560)] }),
             new TableRow({ children: [bodyCell("\uBC95\uB960 \uD3C9\uAC00 \uAE30\uC900", 2400), bodyCell("/guidelines", 2400), bodyCell("\uC758\uB8CC\uBC95 \uAE30\uBC18 \uAE08\uC9C0/\uD5C8\uC6A9 \uD45C\uD604 \uAD00\uB9AC", 4560)] }),
-            new TableRow({ children: [bodyCell("\uBB38\uC9C4 \uD3C9\uAC00 \uAE30\uC900", 2400), bodyCell("/criteria", 2400), bodyCell("\uBB38\uC9C4 \uD488\uC9C8 \uD3C9\uAC00 \uCD95/\uB4F1\uAE09 \uAE30\uC900 \uAD00\uB9AC", 4560)] }),
             new TableRow({ children: [bodyCell("\uC124\uC815", 2400), bodyCell("/settings", 2400), bodyCell("API \uC5F0\uACB0, GPT \uC124\uC815, \uC0AC\uC6A9\uC790 \uAD00\uB9AC (\uAD00\uB9AC\uC790 \uC804\uC6A9)", 4560)] }),
           ]
         }),
@@ -595,7 +594,7 @@ const doc = new Document({
 
         // ===== 9. 평가 기준 관리 =====
         heading1("9. \uD3C9\uAC00 \uAE30\uC900 \uAD00\uB9AC"),
-        bodyText("\uC0C1\uB2E8 \uBA54\uB274\uC758 \uBC95\uB960 \uD3C9\uAC00 \uAE30\uC900\uACFC \uBB38\uC9C4 \uD3C9\uAC00 \uAE30\uC900 \uD398\uC774\uC9C0\uC5D0\uC11C \uD3C9\uAC00 \uAE30\uC900\uC744 \uAD00\uB9AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."),
+        bodyText("\uC0C1\uB2E8 \uBA54\uB274\uC758 \uBC95\uB960 \uD3C9\uAC00 \uAE30\uC900 \uD398\uC774\uC9C0\uC5D0\uC11C \uD3C9\uAC00 \uAE30\uC900\uC744 \uAD00\uB9AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."),
         bodyText(""),
         heading2("9.1 \uBC95\uB960 \uD3C9\uAC00 \uAE30\uC900 (/guidelines)"),
         ...screenshot("07_guidelines.png", "법률 평가 기준 페이지"),
@@ -609,15 +608,6 @@ const doc = new Document({
           children: [new TextRun({ text: "\uD68C\uC0C9\uC9C0\uB300: \uC704\uD5D8 \u2192 \uC548\uC804 \uD45C\uD604 \uBCC0\uD658 \uB9E4\uD551", font: "Arial", size: 20 })] }),
         new Paragraph({ numbering: { reference: "bullets", level: 0 }, spacing: { before: 40, after: 40 },
           children: [new TextRun({ text: "\uC751\uAE09 \uD0A4\uC6CC\uB4DC: 119/\uC751\uAE09 \uC548\uB0B4 \uD2B8\uB9AC\uAC70 \uD0A4\uC6CC\uB4DC", font: "Arial", size: 20 })] }),
-
-        heading2("9.2 \uBB38\uC9C4 \uD3C9\uAC00 \uAE30\uC900 (/criteria)"),
-        ...screenshot("08_criteria.png", "문진 평가 기준 페이지"),
-        new Paragraph({ numbering: { reference: "bullets", level: 0 }, spacing: { before: 40, after: 40 },
-          children: [new TextRun({ text: "\uD3C9\uAC00 \uCD95(Axis): \uBB38\uC9C4 \uD488\uC9C8 \uD3C9\uAC00 \uD56D\uBAA9\uBCC4 \uC810\uC218 \uBC0F \uBC30\uC810 \uAD00\uB9AC", font: "Arial", size: 20 })] }),
-        new Paragraph({ numbering: { reference: "bullets", level: 0 }, spacing: { before: 40, after: 40 },
-          children: [new TextRun({ text: "\uB4F1\uAE09 \uC784\uACC4\uAC12: A/B/C/D \uB4F1\uAE09 \uAE30\uC900 \uC810\uC218 \uC124\uC815", font: "Arial", size: 20 })] }),
-        new Paragraph({ numbering: { reference: "bullets", level: 0 }, spacing: { before: 40, after: 40 },
-          children: [new TextRun({ text: "\uC758\uB8CC\uBC95 \uACBD\uACC4 \uADDC\uCE59: \uC758\uB8CC \uD589\uC704 \uACBD\uACC4\uC5D0 \uB300\uD55C \uADDC\uCE59 \uAD00\uB9AC", font: "Arial", size: 20 })] }),
 
         // ===== 부록 A =====
         new Paragraph({ children: [new PageBreak()] }),

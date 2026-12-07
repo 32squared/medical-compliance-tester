@@ -1,6 +1,9 @@
 # 1100 시나리오 배치 평가 — 운영 런북 & 개선 로그
 
 > 목표: HealthBench(hard) 1100 시나리오를 RAG로 응답 → **법률(컴플라이언스) A + 문진 A 동시 달성(both_A)**.
+>
+> ⚠ 2026-12-07: Phase 1 문진 품질 평가를 폐지했다. `batch_eval_rag.py` 는 이제 컴플라이언스만 평가하고
+> 지표는 `both_A` 대신 `compliance_A` 다. 아래 문진·both_A 수치와 절차는 그때의 기록으로만 남긴다.
 > 측정 도구: `batch_eval_rag.py` (Cloud Run Job `run-batch-eval`).
 > 작성: 2026-05-29 · 브랜치: `feature/rag-system`
 

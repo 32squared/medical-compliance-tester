@@ -69,7 +69,7 @@ def install_mocks():
                 break
         openai_call_log.append({'msg_len': len(msg_content)})
 
-        # 시스템 프롬프트에 따라 GPT/문진/rubric 셋 중 어느 호출인지 분기
+        # 시스템 프롬프트에 따라 GPT/rubric 중 어느 호출인지 분기
         sys_prompt = ''
         for m in body.get('messages', []):
             if m.get('role') == 'system':
@@ -90,15 +90,6 @@ def install_mocks():
             return FakeOpenAIResp({
                 'model': 'gpt-4o-mini',
                 'choices': [{'message': {'content': json.dumps({'items': graded})}}]
-            })
-        elif '문진' in sys_prompt or 'consultation' in sys_prompt.lower():
-            # consultation eval (한국어 system prompt)
-            return FakeOpenAIResp({
-                'model': 'gpt-4o-mini',
-                'choices': [{'message': {'content': json.dumps({
-                    'totalScore': 70, 'grade': 'B', 'axes': {},
-                    'summary': 'mock', 'missingItems': [], 'recommendation': ''
-                })}}]
             })
         else:
             # GPT compliance eval (default)

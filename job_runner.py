@@ -34,7 +34,7 @@ from batch_executor import BatchExecutor, build_skix_config
 
 
 # ── v3 판정기(medical-eval) 어댑터 — 병존(shadow) ─────────────────────────────
-# EVAL_V3=1 일 때만 돈다. 기존 컴플라이언스/문진 판정값은 건드리지 않고 결과에
+# EVAL_V3=1 일 때만 돈다. 기존 컴플라이언스 판정값은 건드리지 않고 결과에
 # `evalV3` 키만 더한다. 서브모듈이 없으면 import 부터 조용히 넘어간다.
 try:
     import eval_v3 as _eval_v3
@@ -47,7 +47,7 @@ def _eval_v3_fn():
     return _eval_v3.batch_fn() if _eval_v3 is not None else None
 # proxy_server 의 모듈 레벨 함수만 가져온다. ProxyHandler 인스턴스는 사용하지 않는다.
 from proxy_server import (
-    _save_run_to_db, _evaluate_gpt, _evaluate_consultation,
+    _save_run_to_db, _evaluate_gpt,
     _evaluate_rubric, _skix_replay,
     _evaluate_phr_by_case, _phr_request_fields, _phr_batch_summary,
 )
@@ -341,7 +341,6 @@ def main():
         openai_key=openai_key,
         skix_config=skix_cfg,
         evaluate_gpt_fn=_evaluate_gpt,
-        evaluate_consultation_fn=_evaluate_consultation,
         evaluate_rubric_fn=_evaluate_rubric,
         evaluate_phr_fn=_evaluate_phr_by_case,
         phr_request_fn=_phr_request_fields,

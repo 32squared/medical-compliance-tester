@@ -30,7 +30,7 @@
 | `RAG_TRUST_SECRET` | `""` | RAG 서비스 호출 시 `X-Rag-Trust` 헤더 값. 미설정 시 네트워크 경계만으로 보호 | `proxy_server.py:48` | deploy-dev.ps1 `-RagTrustSecret` 파라미터로 조건부 주입 |
 | `RAG_REQUEST_TIMEOUT` | `900` | RAG 서비스 urlopen 전체 타임아웃(초). batch_eval_rag와 동일 env명 | `proxy_server.py:53` | 미주입(기본값 사용); 필요 시 `--set-env-vars` 추가 |
 | `RAG_STREAM_IDLE_TIMEOUT` | `180` | SSE 스트리밍 소켓 idle 타임아웃(초) | `proxy_server.py:54` | 미주입(기본값 사용) |
-| `OPENAI_API_BASE` | `"https://api.openai.com"` | OpenAI API 엔드포인트. 프록시/테스트 환경 대체용 | `proxy_server.py:58`, `rag_legal_eval.py:32`, `rag_consultation_eval.py:33`, `medical_classifier.py:30` | 미주입(공식 엔드포인트 사용); 우회 시 `--set-env-vars` 추가 |
+| `OPENAI_API_BASE` | `"https://api.openai.com"` | OpenAI API 엔드포인트. 프록시/테스트 환경 대체용 | `proxy_server.py:58`, `rag_legal_eval.py:32`, `medical_classifier.py:30` | 미주입(공식 엔드포인트 사용); 우회 시 `--set-env-vars` 추가 |
 | `OPENAI_API_KEY` | 없음 (필수) | OpenAI API 키 | `proxy_server.py` (평가 호출), `llm_router.py:130`, `embedding_provider.py:65` | deploy-dev.ps1 `--set-secrets openai-api-key:latest` |
 | `GCP_PROJECT` | `"medical-compliance-tester"` | GCP 프로젝트 ID. Cloud Run Job 트리거에 사용 | `proxy_server.py:4028` | 미주입(기본값 사용) |
 | `GCP_REGION` | `"asia-northeast3"` | GCP 리전. Cloud Run Job 트리거에 사용 | `proxy_server.py:4029` | 미주입(기본값 사용) |
@@ -103,11 +103,10 @@
 | `RAG_TRUST_SECRET` | `""` | RAG 서비스 호출 신뢰 시크릿 | `batch_eval_rag.py:33` | deploy-job.ps1 `--set-secrets` 추가 필요 |
 | `RAG_REQUEST_TIMEOUT` | `900` | RAG HTTP 요청 전체 타임아웃(초) | `batch_eval_rag.py:34` | 미주입(기본값 사용) |
 | `RAG_LEGAL_EVAL` | `"1"` | `"0"` 시 RAG 전용 법률 평가기 대신 라이브 `_evaluate_gpt` 폴백 | `batch_eval_rag.py:82` | 미주입(기본값 활성) |
-| `RAG_CONSULT_EVAL` | `"1"` | `"0"` 시 RAG 전용 문진 평가기 대신 라이브 `_evaluate_consultation` 폴백 | `batch_eval_rag.py:93` | 미주입(기본값 활성) |
 | `BATCH_WORKERS` | `8` | 병렬 배치 워커 수 | `batch_eval_rag.py:491` | 미주입(기본값 사용) |
 | `EVAL_MODEL` | `"gpt-4o-mini"` | 평가에 사용할 GPT 모델명 | `batch_eval_rag.py:500` | 미주입(기본값 사용) |
 | `OPENAI_API_KEY` | 없음 (필수) | OpenAI API 키 | `batch_eval_rag.py:496` | deploy-kb-seed.ps1 `--set-secrets openai-api-key:latest` 참조 |
-| `DIAG_LOG` | `""` | `"1"` 시 both_A=false 케이스 진단 로그 출력 | `batch_eval_rag.py:343` | 미주입(디버그 전용) |
+| `DIAG_LOG` | `""` | `"1"` 시 compliance_A=false 케이스 진단 로그 출력 | `batch_eval_rag.py:343` | 미주입(디버그 전용) |
 | `EVAL_EMIT_JSONL` | `"1"` | `"0"` 시 JSONL 결과 파일 출력 생략 | `batch_eval_rag.py:603` | 미주입(기본값 활성) |
 | `RUN_ID` | `""` (필수) | Cloud Run Job 실행 ID (job_runner.py 필수) | `job_runner.py:130` | deploy-job.ps1 execution override 주입 |
 | `SCENARIO_IDS_JSON` | `""` (RUN_ID 없으면 필수) | 실행할 시나리오 ID JSON 배열 | `job_runner.py:63` | deploy-job.ps1 execution override 주입 |

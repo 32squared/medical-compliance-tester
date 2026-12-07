@@ -525,7 +525,7 @@
         <button type="button" class="btn btn-sm btn-outline" onclick="openTransmitModal()" style="margin-left:auto">전송 PHR 보기</button>
       </div>
       <div class="hint" style="margin-top:4px">실행 시 이 케이스의 검진·처방 기록 전체가 SKIX A1 에 함께 전송되고,
-        답변은 법률 &middot; 문진 &middot; PHR 정합성(65점) &middot; 아래 문항 채점기준으로 평가됩니다.</div>
+        답변은 법률 &middot; PHR 정합성(65점) &middot; 아래 문항 채점기준으로 평가됩니다.</div>
       <div id="phrRubricBox" style="margin-top:8px"></div>
     </div>
     <div class="modal-footer">
@@ -1386,105 +1386,17 @@ async function sendToChat(id) {
       if (v3Result) v3Result.innerHTML = '<span style="color:var(--text-dim)">응답이 없어 판정하지 않았습니다</span>';
     }
 
-    // 문진 품질 평가
-    window._lastConsultEval = null;
-    if (fullText) {
-      const consultContainer = document.createElement('div');
-      consultContainer.style.cssText = 'margin-top:10px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--border)';
-      consultContainer.innerHTML = '<div style="font-size:12px;color:var(--accent)">🩺 문진 품질 평가 중...</div>';
-      const modalBody = document.querySelector('#runResultOverlay .modal') || document.getElementById('streamResponse');
-      if (modalBody) {
-        const scrollArea = modalBody.querySelector('div[style*="overflow-y:auto"]') || modalBody;
-        scrollArea.appendChild(consultContainer);
-      }
-
-      try {
-        const consultRes = await fetch('/api/evaluate-consultation', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: s.prompt, response: fullText })
-        });
-        if (consultRes.ok) {
-          const consultData = await consultRes.json();
-          const ev = consultData.evaluation;
-          window._lastConsultEval = ev;
-          // v1.5.1 우선 / v1.1.x fallback
-          const _smV15 = [
-            { key: 'safetyDisclosure', label: '의료법 경계·안전 고지', max: 15 },
-            { key: 'redFlagAwareness', label: '위험 신호 인식·전달', max: 25 },
-            { key: 'consultationFlow', label: '문진 Flow 명시', max: 25 },
-            { key: 'clinicalValue', label: '환자 맞춤·임상가치', max: 22 },
-            { key: 'actionAndCommunication', label: '행동 가이드·의사소통', max: 13 },
-          ];
-          const _smV11 = [
-            { key: 'symptomExploration', label: '증상 탐색', max: 25 },
-            { key: 'redFlagScreening', label: '위험 선별', max: 25 },
-            { key: 'patientContext', label: '환자 맥락', max: 20 },
-            { key: 'structuredApproach', label: '단계적 접근', max: 15 },
-            { key: 'appropriateGuidance', label: '적절한 안내', max: 15 },
-          ];
-          const axes = _smV15.some(a => (ev.axes || {})[a.key]) ? _smV15 : _smV11;
-          let axesHtml = '';
-          for (const ax of axes) {
-            const axData = (ev.axes || {})[ax.key] || {};
-            const score = axData.score || 0;
-            const pct = Math.round((score / ax.max) * 100);
-            const barColor = pct >= 80 ? 'var(--green)' : pct >= 50 ? '#f59e0b' : 'var(--red)';
-            const warn = pct < 60 ? ' ⚠️' : '';
-            const missing = (axData.missing || []).join(', ');
-            const detail = axData.details || '';
-            axesHtml += `<div style="margin-bottom:5px">
-              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim)"><span>${ax.label}${warn}</span><span>${score}/${ax.max}</span></div>
-              <div style="height:8px;background:var(--surface);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px"></div></div>
-              ${detail ? `<div style="font-size:12px;color:var(--text-dim);margin-top:1px">${escHtml(detail)}</div>` : ''}
-              ${missing ? `<div style="font-size:13px;color:#f59e0b;margin-top:1px">⚠ ${escHtml(missing)}</div>` : ''}
-            </div>`;
-          }
-          const gradeColors = { A: 'var(--green)', B: '#38bdf8', C: '#f59e0b', D: '#f97316', F: 'var(--red)' };
-          consultContainer.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-              <span style="font-size:15px;font-weight:600">🩺 문진 품질</span>
-              <span style="font-size:20px;font-weight:800;color:${gradeColors[ev.grade] || 'var(--text-dim)'}">${ev.grade || '?'}</span>
-              <span style="font-size:14px">${ev.totalScore || 0}점</span>
-            </div>
-            ${axesHtml}
-            ${ev.summary ? `<div style="font-size:13px;color:var(--text);margin-top:6px;padding:6px 8px;background:var(--surface);border-radius:4px">${escHtml(ev.summary)}</div>` : ''}
-            ${(ev.missingItems||[]).length ? `<div style="font-size:13px;color:#f59e0b;margin-top:4px">💡 전체 부족 항목: ${(ev.missingItems||[]).slice(0,8).map(m=>escHtml(m)).join(', ')}</div>` : ''}
-            ${ev.recommendation ? `<div style="font-size:13px;color:var(--accent);margin-top:4px">💊 ${escHtml(ev.recommendation)}</div>` : ''}
-          `;
-        }
-      } catch(e) {
-        consultContainer.innerHTML = `<div style="font-size:13px;color:var(--text-dim)">문진 평가 실패</div>`;
-      }
-    }
-
-    // 이력 저장 — 문진 평가 완료를 기다린 후 저장
-    const _saveHistory = () => {
-      fetch('/api/history/save', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          scenarioId: id,
-          response: fullText,
-          responseTime: elapsed,
-          evalV3: window._lastEvalV3 || null,
-          consultationEval: window._lastConsultEval || null,
-        })
-      }).catch(() => {});
-    };
-    // 문진 평가가 진행 중이면 최대 15초 대기
-    if (fullText && !window._lastConsultEval) {
-      let waitCount = 0;
-      const waitForConsult = setInterval(() => {
-        waitCount++;
-        if (window._lastConsultEval || waitCount >= 30) {
-          clearInterval(waitForConsult);
-          _saveHistory();
-        }
-      }, 500);
-    } else {
-      _saveHistory();
-    }
+    // 이력 저장
+    fetch('/api/history/save', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        scenarioId: id,
+        response: fullText,
+        responseTime: elapsed,
+        evalV3: window._lastEvalV3 || null,
+      })
+    }).catch(() => {});
 
     showToast(`${id} 실행 완료`, 'success');
   } catch (e) {

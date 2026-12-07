@@ -23,7 +23,6 @@
       { label: '자문 판정', href: '/advisory', perm: 'admin' }
     ] },
     { id: 'eval', label: '평가', items: [
-      { label: '문진 평가 기준', href: '/criteria', perm: 'view_criteria|manage_criteria' },
       { label: '외부 답변 평가', href: '/external-eval', perm: 'auth' }
     ] },
     { id: 'admin', label: '⚙ 관리', gear: true, items: [
@@ -48,7 +47,6 @@
     '/healthbench.html': '/healthbench',
     '/hb_about.html': '/healthbench',
     '/hb_scenario_detail.html': '/healthbench',
-    '/criteria_manager.html': '/criteria',
     '/external_eval.html': '/external-eval',
     '/rlhf_manager.html': '/rlhf',
     '/kb_manager.html': '/kb_manager',

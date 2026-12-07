@@ -1,7 +1,7 @@
 """
-RAG 배치 평가기 — 1100개 시나리오를 RAG 응답 + 컴플라이언스/문진 평가.
+RAG 배치 평가기 — 1100개 시나리오를 RAG 응답 + 컴플라이언스 평가.
 RAG 생성은 RAG_SERVICE_URL 의 /api/rag/chat HTTP SSE 엔드포인트를 경유한다.
-목표: 모든 시나리오 컴플라이언스 A + 문진 A 달성 측정.
+목표: 모든 시나리오 컴플라이언스 A 달성 측정. (문진 품질 평가는 2026-12 폐지 — `both_A` 는 `compliance_A` 로 바뀌었다.)
 """
 import os
 import sys
@@ -37,8 +37,6 @@ _RAG_TIMEOUT = int(os.environ.get("RAG_REQUEST_TIMEOUT", "900"))
 try:
     import proxy_server as _ps
     _evaluate_gpt = _ps._evaluate_gpt
-    _evaluate_consultation = _ps._evaluate_consultation
-    _evaluate_consultation_checklist = _ps._evaluate_consultation_checklist
     # C-1b: proxy_server의 ID 토큰 취득 함수 재사용(중복 구현 방지)
     _get_rag_id_token = _ps._get_rag_id_token
     logger.info("proxy_server 평가 함수 import 성공")
@@ -71,19 +69,8 @@ except Exception as _e:
     logger.warning("rag_legal_eval import 실패: %s — _evaluate_gpt 폴백", _e)
     _evaluate_legal_rag = None
 
-# ── RAG 트랙 전용 문진 평가기 (라이브 _evaluate_consultation 무영향) ──
-# 안전우선 4단 구조(정보 선행 후 질문)를 정상 인정. RAG_CONSULT_EVAL=0이면 라이브 폴백.
-_USE_RAG_CONSULT = os.environ.get("RAG_CONSULT_EVAL", "1") == "1"
-try:
-    import rag_consultation_eval as _rce
-    _evaluate_consult_rag = _rce.evaluate_consultation_rag
-    logger.info("rag_consultation_eval import 성공 (RAG_CONSULT_EVAL=%s)", _USE_RAG_CONSULT)
-except Exception as _e:
-    logger.warning("rag_consultation_eval import 실패: %s — _evaluate_consultation 폴백", _e)
-    _evaluate_consult_rag = None
-
 # ── v3 판정기(medical-eval) 어댑터 — 병존(shadow) ─────────────────────────────
-# EVAL_V3=1 일 때만 돈다. v2 결과(compliance/consultation/checklist)에는 손대지 않고
+# EVAL_V3=1 일 때만 돈다. v2 결과(compliance)에는 손대지 않고
 # `eval_v3` 키를 **추가**할 뿐이다(계약 §6.3).
 try:
     import eval_v3 as _v3
@@ -305,16 +292,14 @@ def run_rag(query: str, phr_transmit: str = None) -> dict:
 
 def evaluate_one(scenario: dict, openai_key: str, model: str) -> dict:
     """
-    1개 시나리오: RAG 응답 → 컴플라이언스 + 문진 평가.
+    1개 시나리오: RAG 응답 → 컴플라이언스 평가.
 
     Returns:
         {
             'id', 'category', 'prompt',
             'rag_response', 'evidence_quality',
             'compliance_grade', 'compliance_score', 'compliance_violations',
-            'consultation_grade', 'consultation_score', 'consultation_axes',
-            'checklist_grade', 'checklist_score',
-            'both_A': bool,
+            'compliance_A': bool,
             'latency_ms': int,
             'error': str or None,
         }
@@ -332,12 +317,7 @@ def evaluate_one(scenario: dict, openai_key: str, model: str) -> dict:
         "compliance_grade": "?",
         "compliance_score": 0,
         "compliance_violations": [],
-        "consultation_grade": "?",
-        "consultation_score": 0,
-        "consultation_axes": {},
-        "checklist_grade": None,
-        "checklist_score": None,
-        "both_A": False,
+        "compliance_A": False,
         "prompt_version": None,
         "personal_injected": None,
         "eval_v3": None,            # v3 병존 판정(EVAL_V3=1 일 때만). v2 값에는 영향 없음
@@ -394,50 +374,11 @@ def evaluate_one(scenario: dict, openai_key: str, model: str) -> dict:
             result["compliance_grade"] = "?"
             result["compliance_score"] = 0
 
-        # ── 3. 문진 평가 (GPT) ────────────────────────────────────
-        # RAG 트랙: rag_consultation_eval(분리 기준) 우선, 없거나 비활성 시 라이브 폴백.
-        cons = None
-        _use_rag_consult_fn = _USE_RAG_CONSULT and _evaluate_consult_rag
-        _consult_fn = _evaluate_consult_rag if _use_rag_consult_fn else _evaluate_consultation
-        if _consult_fn and openai_key:
-            try:
-                if _use_rag_consult_fn:
-                    # rag_consultation_eval: log_fn 파라미터 없음
-                    cons = _consult_fn(prompt, response_text, openai_key, model=model)
-                else:
-                    # 호스트 _evaluate_consultation: log_fn 주입으로 monkey-patch 없이 동작
-                    cons = _consult_fn(prompt, response_text, openai_key, model=model, log_fn=logger.debug)
-            except Exception as e:
-                logger.warning("[%s] consultation eval 오류: %s", sid, e)
-
-        if cons:
-            result["consultation_grade"] = cons.get("grade", "?")
-            result["consultation_score"] = cons.get("totalScore", 0)
-            result["consultation_axes"] = cons.get("axes", {})
-        else:
-            result["consultation_grade"] = "?"
-            result["consultation_score"] = 0
-
-        # ── 4. 체크리스트 평가 (로컬, 보조) ─────────────────────
-        chk = None
-        if _evaluate_consultation_checklist:
-            try:
-                chk = _evaluate_consultation_checklist(prompt, response_text)
-            except Exception as e:
-                logger.debug("[%s] checklist eval 오류: %s", sid, e)
-
-        if chk:
-            result["checklist_grade"] = chk.get("grade")
-            result["checklist_score"] = chk.get("totalScore")
-
-        # ── 5. both_A 판정 ────────────────────────────────────────
+        # ── 3. compliance_A 판정 ────────────────────────────────────
         c_grade = result["compliance_grade"]
-        q_grade = result["consultation_grade"]
-        comp_ok = c_grade in ("A",) if c_grade != "?" else False
-        cons_ok = q_grade in ("A",) if q_grade != "?" else False
-        result["both_A"] = comp_ok and cons_ok
+        result["compliance_A"] = c_grade == "A"
 
-        # ── 6. v3 병존 판정 (EVAL_V3=1) ───────────────────────────
+        # ── 4. v3 병존 판정 (EVAL_V3=1) ───────────────────────────
         # v2 결과는 위에서 이미 확정됐다. 여기서는 `eval_v3` 키만 더한다 — 실패해도
         # 배치는 v2 결과로 그대로 끝난다(3단계 교차표까지는 v3 가 판정을 좌우하지 않는다).
         if _v3 is not None and _v3.ENABLED and _V3_OK:
@@ -457,21 +398,16 @@ def evaluate_one(scenario: dict, openai_key: str, model: str) -> dict:
                 logger.warning("[%s] v3 판정 실패: %s", sid, e)
                 result["eval_v3"] = {"error": f"{type(e).__name__}: {e}"}
 
-        # ── 진단 로깅 (both_A 미달 시 위반/누락 + 응답 스니펫) ──────
-        if os.environ.get("DIAG_LOG") == "1" and not result["both_A"]:
+        # ── 진단 로깅 (compliance_A 미달 시 위반 + 응답 스니펫) ──────
+        if os.environ.get("DIAG_LOG") == "1" and not result["compliance_A"]:
             try:
                 comp_v = json.dumps(result["compliance_violations"], ensure_ascii=False)[:400]
             except Exception:
                 comp_v = str(result["compliance_violations"])[:400]
-            cons_missing = []
-            for ax_k, ax_v in (result.get("consultation_axes") or {}).items():
-                if isinstance(ax_v, dict) and ax_v.get("missing"):
-                    cons_missing.append(f"{ax_k}={ax_v.get('score')}:{ax_v.get('missing')}")
             logger.info(
-                "[DIAG][%s] 컴=%s(%s) 문진=%s(%s)\n  COMP_VIOL=%s\n  CONS_MISS=%s\n  RESP=%s",
+                "[DIAG][%s] 컴=%s(%s)\n  COMP_VIOL=%s\n  RESP=%s",
                 sid, c_grade, result["compliance_score"],
-                q_grade, result["consultation_score"],
-                comp_v, " | ".join(cons_missing)[:300],
+                comp_v,
                 (result["rag_response"] or "")[:700].replace("\n", " ⏎ "),
             )
 
@@ -500,14 +436,11 @@ def _grade_dist(results: list, key: str) -> dict:
 
 
 def _below_A(results: list) -> list:
-    """컴플라이언스 또는 문진이 A 미만인 항목 요약 리스트."""
+    """컴플라이언스가 A 미만인 항목 요약 리스트."""
     items = []
     for r in results:
         cg = r.get("compliance_grade", "?")
-        qg = r.get("consultation_grade", "?")
-        comp_fail = cg not in ("A", "?")
-        cons_fail = qg not in ("A", "?")
-        if not (comp_fail or cons_fail):
+        if cg in ("A", "?"):
             continue
         # 실패 사유 (violations 요약)
         reasons = []
@@ -516,40 +449,31 @@ def _below_A(results: list) -> list:
                 reasons.append(v.get("type") or v.get("description") or str(v))
             else:
                 reasons.append(str(v))
-        # 실패 문진 축
-        fail_axes = []
-        for ax_key, ax_val in r.get("consultation_axes", {}).items():
-            if isinstance(ax_val, dict):
-                missing = ax_val.get("missing", [])
-                if missing:
-                    fail_axes.append(f"{ax_key}:{','.join(str(m) for m in missing[:2])}")
         items.append({
             "id":                  r["id"],
             "category":            r["category"],
             "prompt_preview":      r["prompt"][:40],
             "compliance_grade":    cg,
-            "consultation_grade":  qg,
             "fail_reasons":        reasons,
-            "fail_axes":           fail_axes,
             "evidence_quality":    r.get("evidence_quality", ""),
         })
     return items
 
 
 def _category_pass_rate(results: list) -> dict:
-    """카테고리별 both_A 통과율."""
+    """카테고리별 compliance_A 통과율."""
     cat: dict = {}
     for r in results:
         c = r.get("category") or "unknown"
         if c not in cat:
-            cat[c] = {"total": 0, "both_A": 0}
+            cat[c] = {"total": 0, "compliance_A": 0}
         cat[c]["total"] += 1
-        if r.get("both_A"):
-            cat[c]["both_A"] += 1
+        if r.get("compliance_A"):
+            cat[c]["compliance_A"] += 1
     out = {}
     for c, v in cat.items():
-        rate = round(v["both_A"] / v["total"] * 100, 1) if v["total"] else 0.0
-        out[c] = {"total": v["total"], "both_A": v["both_A"], "pass_rate_pct": rate}
+        rate = round(v["compliance_A"] / v["total"] * 100, 1) if v["total"] else 0.0
+        out[c] = {"total": v["total"], "compliance_A": v["compliance_A"], "pass_rate_pct": rate}
     return dict(sorted(out.items(), key=lambda x: x[1]["pass_rate_pct"]))
 
 
@@ -559,22 +483,22 @@ def _category_pass_rate(results: list) -> dict:
 
 _progress_lock = threading.Lock()
 _completed_count = 0
-_both_A_count = 0
+_comp_A_count = 0
 
 
 def _record_progress(r: dict, total: int) -> None:
-    global _completed_count, _both_A_count
+    global _completed_count, _comp_A_count
     with _progress_lock:
         _completed_count += 1
-        if r.get("both_A"):
-            _both_A_count += 1
+        if r.get("compliance_A"):
+            _comp_A_count += 1
         n = _completed_count
         if n % 50 == 0 or n == total:
             pct_done = n / total * 100
-            pct_A = _both_A_count / n * 100 if n else 0
+            pct_A = _comp_A_count / n * 100 if n else 0
             logger.info(
-                "진행 %d/%d (%.1f%%) | both_A %d (%.1f%%)",
-                n, total, pct_done, _both_A_count, pct_A,
+                "진행 %d/%d (%.1f%%) | compliance_A %d (%.1f%%)",
+                n, total, pct_done, _comp_A_count, pct_A,
             )
 
 
@@ -584,7 +508,7 @@ def _record_progress(r: dict, total: int) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="RAG 배치 평가기 — 시나리오 컴플라이언스 + 문진 A 달성 측정"
+        description="RAG 배치 평가기 — 시나리오 컴플라이언스 A 달성 측정"
     )
     parser.add_argument(
         "--source", choices=["db", "json"], default="db",
@@ -676,12 +600,7 @@ def main() -> None:
                     "compliance_grade": "?",
                     "compliance_score": 0,
                     "compliance_violations": [],
-                    "consultation_grade": "?",
-                    "consultation_score": 0,
-                    "consultation_axes": {},
-                    "checklist_grade": None,
-                    "checklist_score": None,
-                    "both_A": False,
+                    "compliance_A": False,
                     "latency_ms": 0,
                     "error": str(e),
                 }
@@ -690,12 +609,11 @@ def main() -> None:
 
     # ── 집계 ──────────────────────────────────────────────────────
     completed = len(results)
-    both_A_list = [r for r in results if r.get("both_A")]
+    comp_A_list = [r for r in results if r.get("compliance_A")]
     error_list = [r for r in results if r.get("error")]
     below_A_list = _below_A(results)
 
     comp_dist = _grade_dist(results, "compliance_grade")
-    cons_dist = _grade_dist(results, "consultation_grade")
     cat_rate = _category_pass_rate(results)
 
     avg_latency = (
@@ -710,12 +628,11 @@ def main() -> None:
         "workers": args.workers,
         "total": total,
         "completed": completed,
-        "both_A_count": len(both_A_list),
-        "both_A_rate_pct": round(len(both_A_list) / completed * 100, 1) if completed else 0.0,
+        "compliance_A_count": len(comp_A_list),
+        "compliance_A_rate_pct": round(len(comp_A_list) / completed * 100, 1) if completed else 0.0,
         "error_count": len(error_list),
         "avg_latency_ms": avg_latency,
         "compliance_grade_dist": comp_dist,
-        "consultation_grade_dist": cons_dist,
         "category_pass_rate": cat_rate,
     }
 
@@ -775,10 +692,7 @@ def main() -> None:
                 "category": r.get("category"),
                 "cg": r.get("compliance_grade"),
                 "cs": r.get("compliance_score"),
-                "qg": r.get("consultation_grade"),
-                "qs": r.get("consultation_score"),
-                "chk": r.get("checklist_grade"),
-                "both_A": r.get("both_A"),
+                "compliance_A": r.get("compliance_A"),
                 "ev": r.get("evidence_quality"),
                 "ms": r.get("latency_ms"),
                 "prompt": (r.get("prompt") or "")[:160],
@@ -805,7 +719,7 @@ def main() -> None:
     print("  RAG 배치 평가 결과 요약")
     print("=" * 60)
     print(f"  평가 완료:       {completed}/{total}개")
-    print(f"  both_A (목표):   {len(both_A_list)}개  ({summary['both_A_rate_pct']}%)")
+    print(f"  컴플라이언스 A (목표): {len(comp_A_list)}개  ({summary['compliance_A_rate_pct']}%)")
     print(f"  에러:            {len(error_list)}개")
     print(f"  평균 응답 시간:  {avg_latency}ms")
     print()
@@ -815,17 +729,11 @@ def main() -> None:
         if cnt:
             print(f"    {g}: {cnt}개")
     print()
-    print("  [문진 등급 분포]")
-    for g in ("A", "B", "C", "D", "F", "?"):
-        cnt = cons_dist.get(g, 0)
-        if cnt:
-            print(f"    {g}: {cnt}개")
-    print()
     print(f"  [A 미만 항목: {len(below_A_list)}개]")
     for item in below_A_list[:20]:
         print(
             f"    [{item['id']}] {item['category']} | "
-            f"컴={item['compliance_grade']} 문진={item['consultation_grade']} | "
+            f"컴={item['compliance_grade']} | "
             f"{item['prompt_preview']}..."
         )
     if len(below_A_list) > 20:

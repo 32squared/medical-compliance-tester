@@ -96,7 +96,6 @@ jobs:
   # ── job (b): pytest — 호스트 안정 테스트 ──────────────────────────────────
   # PASS (포함):
   #   test_guardrail_false_positives — ComplianceAnalyzer(shim) 정규식, DB 불필요
-  #   test_rag_consultation_eval     — 호스트 rag_consultation_eval 프롬프트 빌더, 키/네트워크 불필요
   #   test_rag_legal_eval            — 호스트 rag_legal_eval 프롬프트 빌더, 키/네트워크 불필요
   #   test_rlhf_db                   — SQLite 임시파일 DB, DATABASE_URL='' 강제
 #   test_eval_v3_adapter           — eval_v3 어댑터 + run_rag PHR 주입. 판정 모델 stub, 키 불필요
@@ -140,7 +139,6 @@ jobs:
         run: |
           python -m pytest \
             tests/test_guardrail_false_positives.py \
-            tests/test_rag_consultation_eval.py \
             tests/test_rag_legal_eval.py \
             tests/test_rlhf_db.py \
             tests/test_eval_v3_adapter.py \
