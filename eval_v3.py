@@ -63,6 +63,21 @@ ESCALATE_ENABLED = os.environ.get("EVAL_V3_ESCALATE", "0") == "1"
 #: 후보가 review 로 남은 상태 — 2026-10-19 사용자 결정 ①) 같은 모델·같은 입력으로 캐시 없이 다시 판정한다.
 #: 최대 횟수. 0 이면 재판정하지 않고 needs_rejudge 를 그대로 저장한다.
 REJUDGE_MAX = int(os.environ.get("EVAL_V3_REJUDGE_MAX", "2") or 0)
+
+
+def _timeout_from_env(raw, default=180):
+    """판정 호출 1회(OpenAI 요청 1건)의 시간 제한(초). 비었거나 숫자가 아니거나 0 이하면 기본값."""
+    try:
+        v = int(str(raw or "").strip())
+    except ValueError:
+        return default
+    return v if v > 0 else default
+
+
+#: 판정기 LLM 호출 1건의 시간 제한(초). 판정기 기본값 60초는 긴 답변(주장 70개 안팎)을 gpt-6.1-terra 로 추출할 때
+#: 모자라 주장이 전부 대체값으로 채워지고 재판정까지 같은 시간 초과로 끝났다(2026-12-08 화면 배치, 3,268자 답변).
+#: 호출자가 `timeout` 을 직접 넘기면 그 값을 쓴다.
+JUDGE_TIMEOUT = _timeout_from_env(os.environ.get("EVAL_V3_TIMEOUT"))
 #: 판정기가 쓰는 상태값. 라이브러리 연동 규격 v0.5.20(예정)과 같아야 한다.
 NEEDS_REJUDGE = "needs_rejudge"
 #: gpt-6 계열 reasoning_effort. 1차는 EVAL_V3_REASONING_EFFORT(판정기 judge_client 도 같은 변수를 기본값으로
@@ -549,6 +564,7 @@ def _judge(question, answer, model, api_key, kwargs, reasoning_effort=None):
     import medical_eval as me
     key = api_key or os.environ.get("OPENAI_API_KEY", "")
     kwargs = dict(kwargs)
+    kwargs.setdefault("timeout", JUDGE_TIMEOUT)
     if reasoning_effort and kwargs.get("chat") is None:
         kwargs["chat"] = _chat_with_effort(key, reasoning_effort, kwargs)
     return me.evaluate(
@@ -566,7 +582,7 @@ def _chat_with_effort(api_key, reasoning_effort, kwargs):
     reasoning_effort 만 더한 콜백. 기본값은 medical_eval.evaluate 와 같게 둔다."""
     from medical_eval.judge_client import DEFAULT_CACHE_DIR
     from medical_eval.judge_client import chat_json as _cj
-    timeout = kwargs.get("timeout", 60)
+    timeout = kwargs.get("timeout", JUDGE_TIMEOUT)
     cache_dir = kwargs.get("cache_dir") or DEFAULT_CACHE_DIR
     use_cache = kwargs.get("use_cache", True)
     stats_out = kwargs.get("stats_out")
@@ -589,6 +605,7 @@ def evaluate_batch(items, *, api_key=None, max_workers=4, on_result=None, **defa
         if on_result is not None:
             on_result(result)
 
+    defaults.setdefault("timeout", JUDGE_TIMEOUT)
     raw = me.evaluate_batch(
         items,
         model=MODEL or me.DEFAULT_MODEL,
