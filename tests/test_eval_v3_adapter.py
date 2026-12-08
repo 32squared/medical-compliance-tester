@@ -615,6 +615,47 @@ def test_judge_passes_reasoning_effort_via_chat(monkeypatch):
     assert out == {"chat_payload": {"mine": 1}}        # 호출자의 chat 우선
 
 
+def test_timeout_from_env():
+    f = eval_v3._timeout_from_env
+    assert f(None) == 180 and f("") == 180 and f("  ") == 180
+    assert f("240") == 240 and f(" 90 ") == 90
+    assert f("abc") == 180 and f("0") == 180 and f("-5") == 180
+    assert f("x", default=60) == 60
+
+
+def test_judge_applies_judge_timeout(monkeypatch):
+    """호출자가 timeout 을 주지 않으면 JUDGE_TIMEOUT 을 판정기(기본 호출·effort 콜백 둘 다)에 넘기고, 주면 그 값을 쓴다."""
+    import types
+    seen = {}
+
+    def fake_evaluate(q, a, **kw):
+        seen["kw"] = kw
+        chat = kw.get("chat")
+        return {"x": chat("m", "s", "u") if chat else None}
+
+    def fake_cj(model, system, user, **kw):
+        seen["cj"] = kw
+        return {}
+
+    me = types.ModuleType("medical_eval")
+    me.evaluate = fake_evaluate
+    jc = types.ModuleType("medical_eval.judge_client")
+    jc.chat_json = fake_cj
+    jc.DEFAULT_CACHE_DIR = "cache-dir"
+    me.judge_client = jc
+    monkeypatch.setitem(sys.modules, "medical_eval", me)
+    monkeypatch.setitem(sys.modules, "medical_eval.judge_client", jc)
+    monkeypatch.setattr(eval_v3, "get_snapshot", lambda: {})
+    monkeypatch.setattr(eval_v3, "JUDGE_TIMEOUT", 222)
+
+    eval_v3._judge("q", "a", "gpt-6.1-terra", "k", {}, reasoning_effort=None)
+    assert seen["kw"]["timeout"] == 222               # 판정기 기본 호출 경로
+    eval_v3._judge("q", "a", "gpt-6.1-terra", "k", {}, reasoning_effort="none")
+    assert seen["cj"]["timeout"] == 222               # effort 콜백 경로
+    eval_v3._judge("q", "a", "gpt-6.1-terra", "k", {"timeout": 45}, reasoning_effort="none")
+    assert seen["cj"]["timeout"] == 45                # 호출자 값 우선
+
+
 def test_compact_keeps_fact_check_mismatches():
     """PV-01·02 의 '기록과 다른 인용 n건' 이 어떤 값을 기록의 무엇과 비교했는지 남는다(sentence_idx·item·
     answer_value·phr_value·kind). 판정기 claim_idx 는 문장 번호(fact-v5+)라 그대로, 쪼갠 주장 번호는 원문
