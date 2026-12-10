@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHR 답변 시험</title>
+<link rel="stylesheet" href="/answer_tester.css">
+</head>
+<body>
+<div class="layout">
+  <div class="phone-wrap">
+    <div class="phone" id="phone">
+      <div class="statusbar"><span id="clock">9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+      <div id="screen"></div>
+    </div>
+    <div class="phone-caption">샘플 결과통보서 3건(가상 인물)으로 만든 시험 화면이며 실제 앱이 아닙니다.</div>
+  </div>
+
+  <aside class="panel">
+    <h1>답변 시험 도구 <span class="hint" id="whoami"></span></h1>
+
+    <section>
+      <h2>답변 출처</h2>
+      <label><input type="radio" name="mode" value="skix" checked> SKIX 답변 서버
+        <select id="env"><option value="dev">dev</option><option value="stg">stg</option><option value="prod">prod</option></select>
+        <span id="envstate" class="pill">확인 중</span></label>
+      <label><input type="radio" name="mode" value="local"> 기준 답변(서버에서 생성)</label>
+      <label><input type="radio" name="mode" value="paste"> 붙여 넣은 답변</label>
+      <p class="hint">SKIX 는 설정 화면에 저장된 환경별 키로 서버가 호출합니다. 결과통보서 샘플을 PHR 로 실어 A1 에이전트에 보냅니다.</p>
+      <div id="pastebox" class="hidden">
+        <input id="pasteq" placeholder="그 답변의 질문(판정기 검사에 씁니다)">
+        <textarea id="pastetext" rows="8" placeholder="앱·SKIX 에서 받은 답변 원문을 붙여 넣으세요"></textarea>
+        <button id="pastebtn" class="btn-sm">대화 화면에 넣기</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>버튼 질문 문형</h2>
+      <select id="qform">
+        <option value="A">[일반검진]2026-12 ○○ 기록 확인을 요청합니다.</option>
+        <option value="B">[일반검진] ○○ 기록에 대한 설명을 요청합니다.</option>
+      </select>
+      <p class="hint">「검진 항목 알아보기」를 누르면 이 문형으로 질문을 보냅니다. 대화 화면 아래 입력창에서 이어서 질문할 수 있습니다.</p>
+    </section>
+
+    <section>
+      <h2>판정기 검사 <span class="hint" id="judgever"></span></h2>
+      <div id="checks" class="checks"><p class="hint">답변이 나오면 의료기기 해당성·법률 1차 사전·수치 대조를 자동으로 돌립니다(LLM 단계 없음).</p></div>
+    </section>
+
+    <section>
+      <h2>답변 원문</h2>
+      <button id="copybtn" class="btn-sm">마지막 답변 복사</button>
+      <details><summary>SKIX 에 보내는 PHR 보기</summary><pre id="phrjson"></pre></details>
+    </section>
+  </aside>
+</div>
+<script src="/answer_tester.js"></script>
+</body>
+</html>
