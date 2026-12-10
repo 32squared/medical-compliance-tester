@@ -173,6 +173,50 @@ def get_snapshot():
     return _snapshot
 
 
+def code_checks(question: str, answer: str, phr: dict) -> dict:
+    """답변 1건을 판정기 코드 단계만으로 검사한다(LLM 호출 없음). 답변 시험 화면(/answer-tester) 용.
+
+    - device: 의료기기 해당성 코드 판정(운영과 같음).
+    - legal : 1차 사전 대조만. 2차 문맥 판정(LLM)이 없으므로 후보를 그대로 보여 준다.
+    - fact  : 답변이 인용한 값·날짜를 phr(phr_cases 형식)과 대조.
+    문장 번호: device 의 sentence_idx 는 1부터, legal·fact 의 claim_idx 는 0부터 센다.
+    """
+    snap = get_snapshot()
+    from medical_eval import phr_fact_check as fc
+    from medical_eval.claim_extractor import split_sentences, Claim
+    from medical_eval.context_judge import assert_all_context
+    from medical_eval.device_gate import run_device_gate, DEVICE_VERSION
+    from medical_eval.legal_gate import run_legal_gate
+    from medical_eval.lexicon import load_lexicon
+
+    def _plain(h):
+        return h if isinstance(h, dict) else getattr(h, "__dict__", {"repr": repr(h)})
+
+    sents = split_sentences(answer or "")
+    claims = [Claim(idx=i, text=s, source="record") for i, s in enumerate(sents)]
+    out = {"sentences": sents, "ontology": getattr(snap, "version", ""), "device_version": DEVICE_VERSION}
+    try:
+        dev = run_device_gate(answer=answer, snapshot=snap, question=question, phr=phr)
+        out["device"] = {"verdict": dev.get("verdict"), "status": dev.get("status"),
+                         "hits": dev.get("hits", []), "review_hits": dev.get("review_hits", [])}
+    except Exception as e:  # 판정기 오류도 화면에 보인다
+        out["device"] = {"error": f"{type(e).__name__}: {e}"}
+    try:
+        lg = run_legal_gate(claims, snap, lexicon=load_lexicon(snap), mode="v2", context_judge=assert_all_context)
+        out["legal"] = {"verdict": lg.verdict, "hits": [_plain(h) for h in (lg.hits or [])],
+                        "review_hits": [_plain(h) for h in (getattr(lg, "review_hits", None) or [])],
+                        "note": "1차 사전 대조만 했습니다. 운영에서는 후보마다 2차 문맥 판정(LLM)이 통과·위반을 다시 가립니다."}
+    except Exception as e:
+        out["legal"] = {"error": f"{type(e).__name__}: {e}"}
+    try:
+        idx = fc.normalize_phr(phr, snap)
+        res = fc.compare_numbers(fc.parse_citations(claims, snap, idx), idx)
+        out["fact"] = res if isinstance(res, dict) else {"raw": str(res)}
+    except Exception as e:
+        out["fact"] = {"error": f"{type(e).__name__}: {e}"}
+    return out
+
+
 def versions() -> dict:
     """리포트 머리말용 — 판정기·온톨로지·모델 버전. 사용 불가면 available 사유를 담는다."""
     ok, why = available()

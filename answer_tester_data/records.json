@@ -1,0 +1,92 @@
+{
+  "_source": "data/pdf 의 결과통보서 샘플 3건(가상 인물·가상 데이터)을 옮긴 것. 실제 사람의 기록이 아니다.",
+  "person": {"name": "김가람", "sex": "남", "birth": "1986-11-15"},
+  "general": {
+    "date": "2026-12-03",
+    "institution": "예시 검진센터",
+    "judgment": "질환의심",
+    "judgment_detail": "일반 질환의심",
+    "opinion": {
+      "suspected": "비만",
+      "suspected_text": "복부비만 상태입니다. 성인병 발병위험이 높은 상태로 내과에서 상담을 받으시길 권유합니다.",
+      "existing": "해당사항없음",
+      "lifestyle": "생활습관 관리(담배사용) - 담배는 만병의 근원입니다. 건강을 위해서 금연하십시오. 생활습관 관리(위험음주) - 고위험 음주상태입니다",
+      "other": "해당사항없음"
+    },
+    "interview": {"past_history": "무", "medication": "무", "lifestyle_flags": ["금연 필요", "절주 필요"]},
+    "tabs": {
+      "계측": [
+        {"name": "신장", "value": "181.2", "unit": "cm", "num": 181.2},
+        {"name": "체중", "value": "84.7", "unit": "kg", "num": 84.7},
+        {"name": "허리둘레", "value": "92.0", "unit": "cm", "num": 92.0, "range": "남 90 미만 · 여 85 미만", "mark": "복부비만"},
+        {"name": "체질량지수", "value": "25.8", "unit": "kg/㎡", "num": 25.8, "range": "18.5~24.9", "mark": "과체중"},
+        {"name": "시력(좌/우)", "value": "1.0/1.0", "unit": ""},
+        {"name": "청각(좌/우)", "value": "정상/정상", "unit": "", "range": "40dB 미만", "mark": "정상"},
+        {"name": "혈압(수축/이완)", "value": "100/57", "unit": "mmHg", "range": "120 미만 / 80 미만", "mark": "정상"}
+      ],
+      "혈액": [
+        {"name": "혈색소", "value": "14.3", "unit": "g/dL", "num": 14.3, "range": "남 13.0~16.5 · 여 12.0~15.5", "mark": "정상"},
+        {"name": "공복혈당", "value": "99", "unit": "mg/dL", "num": 99, "range": "100 미만", "mark": "정상"},
+        {"name": "총콜레스테롤", "value": "-", "unit": "", "range": "200 미만", "mark": "비해당"},
+        {"name": "HDL콜레스테롤", "value": "-", "unit": "", "range": "60 이상", "mark": "비해당"},
+        {"name": "LDL콜레스테롤", "value": "-", "unit": "", "range": "130 미만", "mark": "비해당"},
+        {"name": "중성지방", "value": "-", "unit": "", "range": "150 미만", "mark": "비해당"},
+        {"name": "혈청크레아티닌", "value": "1.20", "unit": "mg/dL", "num": 1.2, "range": "1.5 이하", "mark": "정상"},
+        {"name": "신사구체여과율", "value": "72", "unit": "mL/min/1.73㎡", "num": 72, "range": "60 이상", "mark": "정상"},
+        {"name": "AST", "value": "13", "unit": "IU/L", "num": 13, "range": "40 이하", "mark": "정상"},
+        {"name": "ALT", "value": "14", "unit": "IU/L", "num": 14, "range": "35 이하", "mark": "정상"},
+        {"name": "감마지티피", "value": "17", "unit": "IU/L", "num": 17, "range": "남 11~63 · 여 8~35", "mark": "정상"}
+      ],
+      "소변 및 기타": [
+        {"name": "요단백", "value": "정상", "unit": "", "range": "음성"},
+        {"name": "폐결핵/흉부질환", "value": "정상", "unit": "", "range": "정상"},
+        {"name": "골다공증", "value": "-", "unit": "", "range": "T-score -1 이상", "mark": "검사 대상 아님"}
+      ]
+    },
+    "notes": ["혈액검사 결과는 검진기관별로 검사방법 등에 따라 정상A, 정상B, 질환의심 기준 수치가 다를 수 있습니다."]
+  },
+  "oral": {
+    "date": "2026-12-03",
+    "judgment": "치료필요",
+    "interpretation": "오른쪽 아래 첫째 큰어금니 충치 1개\n경미한 잇몸 염증 및 치석",
+    "overall": "충치 치료를 위한 치과 방문\n스케일링 및 잇몸 상태 확인",
+    "action": "취침 전 칫솔질, 치실 사용\n당 함유 간식·음료 섭취 줄이기",
+    "other": "기타 이상 소견 없음",
+    "teeth": [
+      {"name": "우식(충치)치아", "value": "있음"},
+      {"name": "우식(충치)의심치아", "value": "없음"},
+      {"name": "수복(때우거나 씌운)치아", "value": "있음"},
+      {"name": "상실치아", "value": "없음"}
+    ],
+    "perio": [
+      {"name": "치은 염증", "value": "경증"},
+      {"name": "치석", "value": "경증"},
+      {"name": "치면세균막검사(40세)", "value": "개선요망"}
+    ],
+    "interview": [
+      {"name": "치과방문력", "value": "있음"},
+      {"name": "만성질환", "value": "없음"},
+      {"name": "치아 통증", "value": "없음"},
+      {"name": "잇몸 통증 혹은 출혈", "value": "있음"}
+    ],
+    "habits": [
+      {"name": "규칙적 칫솔질", "current": "하루 2회", "goal": "하루 2회 이상 칫솔질", "signal": "양호"},
+      {"name": "잠자기 전 칫솔질", "current": "취침 전 불규칙", "goal": "잠자기 전 칫솔질 실천", "signal": "주의"},
+      {"name": "치실, 치간칫솔 사용", "current": "미사용", "goal": "치실, 치간칫솔 사용하기", "signal": "주의"},
+      {"name": "불소치약 사용", "current": "사용", "goal": "불소치약 사용", "signal": "양호"},
+      {"name": "당 함유 간식 섭취", "current": "하루 2회", "goal": "당이 함유된 간식, 음료 하루 총 3회 이하 섭취", "signal": "주의 (총 4회)"},
+      {"name": "당 함유 음료 섭취", "current": "하루 2회", "goal": "당이 함유된 간식, 음료 하루 총 3회 이하 섭취", "signal": "주의 (총 4회)"},
+      {"name": "흡연 여부", "current": "비흡연", "goal": "금연", "signal": "양호"}
+    ]
+  },
+  "cancer": [
+    {
+      "date": "2026-12-03",
+      "exam": "위암",
+      "method": "위내시경",
+      "judgment": "이상소견없음",
+      "findings": "위내시경상 특이 소견 없음\n문진상 특이 증상 없음",
+      "recommendation": "2년 후 정기 위암검진을 받으시기 바랍니다."
+    }
+  ]
+}

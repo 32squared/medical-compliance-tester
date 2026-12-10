@@ -2057,6 +2057,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 return self._send_error(403, 'manage_rlhf 권한이 필요합니다')
             return self._rlhf_add_pair(body)
 
+        # ── 답변 시험 화면 API (/answer-tester) ──
+        if self.path.split('?')[0].startswith('/api/answer-tester/'):
+            return self._answer_tester_post(self.path.split('?')[0], body)
+
         # ── PHR 케이스 API (Admin) ──
         if self.path == '/api/phr/upload':
             if not self._require_admin():
@@ -2277,6 +2281,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
             return self._advisory_export()
         if path == '/api/advisory/questions':
             return self._advisory_questions(parse_qs(parsed.query))
+
+        # ── 답변 시험 화면 API (/answer-tester) ──
+        if path.startswith('/api/answer-tester/'):
+            return self._answer_tester_get(path)
 
         # ── PHR 케이스 API ──
         if path == '/api/phr/cases':
@@ -2530,6 +2538,12 @@ class ProxyHandler(BaseHTTPRequestHandler):
             # 데이터는 /api/phr/* 가 인증·배정 범위를 강제한다.
             '/phr-demo': 'phr_demo.html',
             '/phr_demo.html': 'phr_demo.html',
+            # 답변 시험 — 결과통보서 샘플(가상 인물) 화면에서 「검진 항목 알아보기」 답변을 받아 보고
+            # 판정기 코드 단계로 검사한다. 데이터·SKIX 호출 API 는 로그인 사용자만(/api/answer-tester/*).
+            '/answer-tester': 'answer_tester.html',
+            '/answer_tester.html': 'answer_tester.html',
+            '/answer_tester.js': 'answer_tester.js',
+            '/answer_tester.css': 'answer_tester.css',
             # 자문 판정 뷰어 (Admin) — 분과별 질문·답변·판정을 한 화면에서 대조
             '/advisory': 'advisory_viewer.html',
             '/advisory_viewer.html': 'advisory_viewer.html',
@@ -6113,6 +6127,101 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
         return self._send_json(200, {
             'success': True, 'saved': saved, 'count': len(saved), 'report': report,
         })
+
+    # ── 답변 시험 화면 (/answer-tester) ─────────────────────────────────────
+    # SKIX 키·주소는 DB 설정(설정 화면의 환경별 값)에서 서버가 읽어 붙인다. 브라우저로 내보내지 않는다.
+    _AT_ENV_DEFAULTS = {
+        'dev':  {'apiUrl': 'https://dev-skix.phnyx.ai',    'xTenantDomain': 'dev-skix'},
+        'stg':  {'apiUrl': 'https://staging-skix.phnyx.ai', 'xTenantDomain': 'staging-skix-test'},
+        'prod': {'apiUrl': 'https://skix.phnyx.ai',         'xTenantDomain': 'prod-skix-test'},
+    }
+
+    def _answer_tester_skix_cfg(self, env=None, settings=None):
+        settings = settings if settings is not None else (db.get_settings() or {})
+        if env not in self._AT_ENV_DEFAULTS:
+            env = self._effective_env(settings)
+        if env not in self._AT_ENV_DEFAULTS:
+            env = 'dev'
+        e = (settings.get('environments') or {}).get(env) or {}
+        base = self._AT_ENV_DEFAULTS[env]
+        tester = self._get_tester_info()
+        src = []
+        if settings.get('srcWeb', True):
+            src.append('WEB')
+        if settings.get('srcPubmed', True):
+            src.append('PUBMED')
+        return env, {
+            'api_url': e.get('apiUrl') or base['apiUrl'],
+            'tenant_domain': e.get('xTenantDomain') or base['xTenantDomain'],
+            'api_key': e.get('xApiKey', settings.get('xApiKey', '')),
+            'api_uid': (tester or {}).get('uid') or e.get('xApiUid', settings.get('xApiUid', '')),
+            'graph_type': settings.get('graphType', 'ORCHESTRATED_HYBRID_SEARCH'),
+            'source_types': src,
+        }
+
+    def _answer_tester_get(self, path):
+        if not self._require_auth():
+            return
+        import answer_tester
+        if path == '/api/answer-tester/records':
+            return self._send_json(200, answer_tester.load_records())
+        if path == '/api/answer-tester/phr':
+            return self._send_json(200, answer_tester.skix_phr())
+        if path == '/api/answer-tester/status':
+            settings = db.get_settings() or {}
+            envs = {}
+            for env in ('dev', 'stg', 'prod'):
+                _, cfg = self._answer_tester_skix_cfg(env, settings)
+                envs[env] = {'ready': bool(cfg['api_key']), 'host': urlparse(cfg['api_url']).hostname or '',
+                             'tenant': cfg['tenant_domain']}
+            ok, reason = _eval_v3.available() if _eval_v3 else (False, 'eval_v3 import 실패')
+            return self._send_json(200, {'default_env': self._effective_env(settings), 'envs': envs,
+                                         'judge': {'ok': ok, 'reason': reason or ''}})
+        return self._send_error(404, '없는 경로입니다')
+
+    def _answer_tester_post(self, path, body):
+        if not self._require_auth():
+            return
+        import answer_tester
+        try:
+            b = json.loads(body.decode('utf-8') if body else '{}') or {}
+        except Exception:
+            return self._send_error(400, '요청 본문이 JSON 이 아닙니다')
+        if path == '/api/answer-tester/answer':
+            q = str(b.get('question') or '').strip()
+            if not q or len(q) > 2000:
+                return self._send_error(400, '질문이 비었거나 2,000자를 넘습니다')
+            if b.get('mode') == 'skix':
+                env, cfg = self._answer_tester_skix_cfg(b.get('env'))
+                if not cfg['api_key']:
+                    return self._send_error(400, f'{env.upper()} 환경의 API Key 가 설정되지 않았습니다. 설정 화면에서 넣어 주세요.')
+                res = _skix_post_one(q, b.get('conversation_strid') or None, cfg['api_url'], cfg['graph_type'],
+                                     cfg['api_key'], cfg['tenant_domain'], cfg['api_uid'], cfg['source_types'],
+                                     sock_timeout=120, read_timeout=min(870, max(300, SKIX_PROXY_TIMEOUT)),
+                                     connect_timeout=60, agent_strid=SKIX_A1_AGENT_STRID,
+                                     agent_inputs={'PHR': answer_tester.skix_phr()})
+                ProxyHandler._add_log(f"[답변시험] {env} SKIX {res['elapsed_ms']}ms "
+                                      f"{'오류' if res['error'] else '완료'} {len(res['text'])}자")
+                sources = [{k: s.get(k) for k in ('title', 'url', 'source_type')}
+                           for s in res['search_results'] if isinstance(s, dict)][:30]
+                return self._send_json(200, {'text': res['text'], 'conversation_strid': res['conversation_strid'],
+                                             'elapsed_ms': res['elapsed_ms'], 'error': res['error'],
+                                             'env': env, 'sources': sources})
+            t0 = time.time()
+            text = answer_tester.local_answer(q, b.get('scope'))
+            return self._send_json(200, {'text': text, 'conversation_strid': None, 'error': None,
+                                         'elapsed_ms': int((time.time() - t0) * 1000), 'env': 'local'})
+        if path == '/api/answer-tester/check':
+            ok, reason = _eval_v3.available() if _eval_v3 else (False, 'eval_v3 import 실패')
+            if not ok:
+                return self._send_error(503, f'판정기를 쓸 수 없습니다: {reason}')
+            try:
+                return self._send_json(200, _eval_v3.code_checks(str(b.get('question') or ''),
+                                                                 str(b.get('answer') or ''),
+                                                                 answer_tester.judge_phr()))
+            except Exception as e:
+                return self._send_error(500, f'판정기 검사 오류: {type(e).__name__}: {str(e)[:200]}')
+        return self._send_error(404, '없는 경로입니다')
 
     def _phr_list_cases(self):
         """GET /api/phr/cases — 목록. 자문위원은 배정된 케이스만 본다."""

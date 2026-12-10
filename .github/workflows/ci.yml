@@ -144,4 +144,5 @@ jobs:
             tests/test_eval_v3_adapter.py \
             tests/test_share_eval_v3.py \
             tests/test_model_temperature.py \
+            tests/test_answer_tester.py \
             -v --tb=short -q
