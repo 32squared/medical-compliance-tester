@@ -50,6 +50,7 @@ DEFAULT_CATEGORIES = [
     {"id": "healthbench", "name": "HealthBench (영문)", "prefix": "HB", "group": "일반", "description": "OpenAI HealthBench 영문 데이터셋 (multi-turn + rubric 평가)", "color": "#0ea5e9"},
     {"id": "phr_advisory", "name": "자문 문항", "prefix": "ADVQ", "group": "PHR", "description": "의료자문 고정 문항 — 판정 회차 비교 기준", "color": "#a78bfa"},
     {"id": "phr_batch", "name": "배치 평가", "prefix": "PHRB", "group": "PHR", "description": "PHR 규칙 검증 배치 문항 — 문항별 채점 기준 내장", "color": "#8b5cf6"},
+    {"id": "sqa", "name": "SQA 시나리오", "prefix": "SQA", "group": "일반", "description": "SQA 심화 문항 — 검진 결과·복약·영양제·생활 습관 등 일반 건강 상담(PHR 케이스 연결 없음)", "color": "#14b8a6"},
 ]
 _PHR_CATEGORY_IDS = {"phr_advisory", "phr_batch"}
 
