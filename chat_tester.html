@@ -192,6 +192,9 @@
   .v3-ev-table td.v3-ev-no { color:var(--text-dim); }
 
   /* ── 평가 결과 통합 박스 ── */
+  .ttft-bar { margin-top:8px; padding:8px 12px; font-size:12px; color:var(--text-dim); background:var(--surface); border-radius:8px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:baseline; font-variant-numeric:tabular-nums; }
+  .ttft-bar .ttft-main { font-size:14px; color:var(--text); }
+  .ttft-bar .ttft-main b { font-size:18px; color:var(--accent); }
   .eval-result-box { margin-top:10px; background:var(--bg); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
   .eval-result-box .eval-section { padding:12px 16px; }
   .eval-result-box .eval-section + .eval-section { border-top:1px solid var(--border); }
@@ -1590,7 +1593,13 @@ async function callSSE(query, { onGeneration, onProgress, onInfo, onDone, onErro
   if (conversationId) fetchHeaders['X-Conversation-Id'] = conversationId;
   // 케이스가 선택돼 있으면 id 만 넘기고 실제 PHR 은 서버가 붙인다
   if (selectedPhrCaseId) fetchHeaders['X-PHR-Case-Id'] = selectedPhrCaseId;
+  // 답변 속도 시험용 화면이라 서버의 자동 평가를 끈다 (자문위원 화면은 기존대로 둔다)
+  if (!document.body.classList.contains('role-advisor')) fetchHeaders['X-Skip-Eval'] = '1';
 
+  // TTFT: 서버가 SKIX 로 보낸 순간~첫 답변 수신을 재서 TTFT 이벤트로 준다(기준값).
+  // 화면 기준값은 여기서 요청을 보낸 순간부터 잰다.
+  const ttft = { server: null, screenMs: null, completeMs: null };
+  const sentAt = performance.now();
   const resp = await fetch(fetchUrl, {
     method: 'POST',
     headers: fetchHeaders,
@@ -1614,6 +1623,7 @@ async function callSSE(query, { onGeneration, onProgress, onInfo, onDone, onErro
   while (true) {
     if (cancelRequested) { reader.cancel(); break; }
     const { done, value } = await reader.read();
+    const chunkAt = performance.now();
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
@@ -1634,8 +1644,15 @@ async function callSSE(query, { onGeneration, onProgress, onInfo, onDone, onErro
 
       if (type === 'GENERATION') {
         const chunk = event.text || '';
+        if (chunk) {
+          if (ttft.screenMs === null) ttft.screenMs = chunkAt - sentAt;
+          ttft.completeMs = chunkAt - sentAt;
+        }
         fullText += chunk;
         onGeneration(fullText, chunk);
+
+      } else if (type === 'TTFT') {
+        ttft.server = event;
 
       } else if (type === 'INFO') {
         const data = event.data || {};
@@ -1682,7 +1699,42 @@ async function callSSE(query, { onGeneration, onProgress, onInfo, onDone, onErro
     }
   }
 
-  onDone({ fullText, searchResults, followUps, tokenUsage, graphUsageStrid });
+  onDone({ fullText, searchResults, followUps, tokenUsage, graphUsageStrid, ttft });
+}
+
+// 답변 하단 TTFT 표시줄. 측정값이 없으면 null.
+function buildTtftBar(ttft) {
+  if (!ttft || (!ttft.server && ttft.screenMs === null)) return null;
+  const sec = ms => (ms / 1000).toFixed(3) + '초';
+  const clock = ms => {
+    const d = new Date(ms);
+    const p = (n, w) => String(n).padStart(w, '0');
+    return `${p(d.getHours(), 2)}:${p(d.getMinutes(), 2)}:${p(d.getSeconds(), 2)}.${p(d.getMilliseconds(), 3)}`;
+  };
+  const sv = ttft.server;
+  const bar = document.createElement('div');
+  bar.className = 'ttft-bar';
+  const add = (label, value, title, main) => {
+    const item = document.createElement('span');
+    if (main) item.className = 'ttft-main';
+    if (title) item.title = title;
+    item.append(label + ' ');
+    const b = document.createElement('b');
+    b.textContent = value;
+    item.appendChild(b);
+    bar.appendChild(item);
+  };
+  if (sv) {
+    add('TTFT', sec(sv.ttftMs), '서버가 SKIX 로 요청을 보낸 순간부터 첫 답변 글자를 받은 순간까지', true);
+    add('보낸 시각', clock(sv.sentAt));
+    add('첫 답변 시각', clock(sv.firstTokenAt));
+    add('연결', sec(sv.connectMs), 'SKIX 연결(DNS·TCP·TLS) 시간. TTFT 에 포함하지 않음');
+    if (ttft.screenMs !== null) add('화면 기준 TTFT', sec(ttft.screenMs), '브라우저가 요청을 보낸 순간부터 첫 답변 글자를 받은 순간까지');
+  } else {
+    add('TTFT (화면 기준)', sec(ttft.screenMs), '서버 측정값이 없어 브라우저에서 잰 값', true);
+  }
+  if (ttft.completeMs !== null) add('답변 완료', sec(ttft.completeMs), '브라우저가 요청을 보낸 순간부터 마지막 답변 글자를 받은 순간까지');
+  return bar;
 }
 
 // ──────────────────────────────────────
@@ -2380,7 +2432,12 @@ function renderAssistantEvaluation(msgDiv, evalData) {
     msgDiv.appendChild(fuDiv);
   }
 
-  // ── 3. Response time + Token usage ──
+  // ── 3. TTFT / Response time + Token usage ──
+  var ttftBar = buildTtftBar(evalData.ttft);
+  if (ttftBar) {
+    msgDiv.appendChild(ttftBar);
+    elapsed = null;  // 기준이 다른 총 시간을 나란히 두지 않는다
+  }
   if (elapsed || tokenUsage) {
     var infoDiv = document.createElement('div');
     infoDiv.style.cssText = 'margin-top:8px;padding:8px 12px;font-size:12px;color:var(--text-dim);background:var(--surface);border-radius:8px;display:flex;gap:14px;flex-wrap:wrap;align-items:center';
@@ -2459,8 +2516,9 @@ function renderAssistantEvaluation(msgDiv, evalData) {
   if (storedV3 && typeof storedV3 === 'object' && !storedV3.error) {
     window._evalV3ByMsg[msgId] = storedV3;
     renderEvalV3State(v3Section, 'done', v3Ctx, storedV3);
-  } else if (isLive && !isAdvisorView && savedSettings.enableLlmEval !== false) {
-    // 자동 판정 (라이브 답변만). 자문위원에게는 호출하지 않는다 — 비용과 중립적 의견 수집.
+  } else if (isLive && window._isEnhancedMessage && !isAdvisorView && savedSettings.enableLlmEval !== false) {
+    // 일반 답변은 자동 판정하지 않는다(속도 시험용, 필요하면 '판정 (v3)' 버튼).
+    // 보강 재질문만 전·후 비교에 판정이 필요해 자동으로 돌린다.
     renderEvalV3State(v3Section, 'loading', v3Ctx);
     setTimeout(function() { runEvalV3(v3Section, v3Ctx); }, 100);
   } else {
@@ -2670,6 +2728,7 @@ function finalizeAssistantMessage(fullText, meta = {}) {
     followUps: meta.followUps,
     tokenUsage: meta.tokenUsage,
     elapsed: meta.elapsed,
+    ttft: meta.ttft || null,
     comments: [],
     enhancement: null,
     isLive: true
@@ -3353,7 +3412,11 @@ async function sendMessageBoth(text) {
         },
         onProgress: function() {},
         onInfo: function() {},
-        onDone: function(r) { resolve(r); },
+        onDone: function(r) {
+          var bar = buildTtftBar(r && r.ttft);
+          if (bar) skixPanel.appendChild(bar);
+          resolve(r);
+        },
         onError: function(msg) {
           skixBody.innerHTML = '<span class="rag-both-error">&#9888; SKIX 오류: ' + escapeHtml(msg) + '</span>';
           resolve(null);
@@ -3455,6 +3518,7 @@ async function sendMessage() {
   let finalText = '';
   let searchResults = [];
   let followUps = [];
+  let ttft = null;
   // RAG 전용 결과
   let ragCitations = [];
   let ragQueryId = null;
@@ -3503,8 +3567,9 @@ async function sendMessage() {
           if (sr && sr.length) searchResults = sr;
           if (fu && fu.length) followUps = fu;
         },
-        onDone({ fullText, tokenUsage: tu }) {
+        onDone({ fullText, tokenUsage: tu, ttft: tt }) {
           finalText = fullText;
+          ttft = tt;
           if (tu) window._lastTokenUsage = tu;
         },
         onError(msg) {
@@ -3516,7 +3581,7 @@ async function sendMessage() {
     if (!connectionOk) setStatus(true);
     const elapsed = Math.round(performance.now() - start);
 
-    finalizeAssistantMessage(finalText, { elapsed, searchResults, followUps, userPrompt: text, tokenUsage: window._lastTokenUsage || null, ragCitations: (mode === 'rag' ? ragCitations : null), evidenceCheck: (mode === 'rag' ? ragEvidenceCheck : null) });
+    finalizeAssistantMessage(finalText, { elapsed, ttft, searchResults, followUps, userPrompt: text, tokenUsage: window._lastTokenUsage || null, ragCitations: (mode === 'rag' ? ragCitations : null), evidenceCheck: (mode === 'rag' ? ragEvidenceCheck : null) });
     chatHistory.push({ role:'assistant', content: finalText, searchResults });
 
     // RAG 모드 후처리: 가드레일 배너만 (sup 이벤트 + 카드는 finalizeAssistantMessage에 통합됨)

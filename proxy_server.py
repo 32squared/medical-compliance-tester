@@ -29,6 +29,7 @@ from urllib.parse import urlparse, parse_qs, quote, unquote
 import ssl
 import os
 import signal
+import socket
 import threading
 import time
 import db
@@ -7094,8 +7095,21 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
             if parsed.query:
                 path += '?' + parsed.query
 
+            # TTFT 기준 시각. 연결(DNS·TCP·TLS)을 먼저 맺어 두고 요청을 쓰기 직전에 찍는다 —
+            # 연결 시간이 답변 속도에 섞이지 않게 connectMs 로 따로 남긴다.
+            _t_conn = time.perf_counter()
+            conn.connect()
+            connect_ms = (time.perf_counter() - _t_conn) * 1000
+            sent_epoch_ms = time.time() * 1000
+            sent_at = time.perf_counter()
             conn.request('POST', path, body=body, headers=forward_headers)
             resp = conn.getresponse()
+
+            # 짧은 SSE 줄이 Nagle 알고리즘에 묶여 늦게 나가지 않게 한다
+            try:
+                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            except OSError:
+                pass
 
             # 응답 헤더 전송
             self.send_response(resp.status)
@@ -7120,9 +7134,14 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
             total_bytes = 0
             chunks_received = 0
             stop_received = False
+            ttft = None
+            ttft_unsent = False
             while True:
                 try:
-                    chunk = resp.read(4096)
+                    # read(n) 은 n 바이트가 찰 때까지 기다려 첫 토큰이 늦게 나간다.
+                    # read1 은 도착한 만큼 바로 돌려준다.
+                    chunk = resp.read1(65536)
+                    chunk_at = time.perf_counter()
                 except Exception as read_err:
                     ProxyHandler._add_log(f"[SSE 끊김] resp.read 예외: {type(read_err).__name__}: {str(read_err)[:120]}, 총_받은바이트={total_bytes}, 텍스트길이={len(full_text)}, STOP수신={stop_received if 'stop_received' in dir() else False}")
                     raise
@@ -7160,6 +7179,19 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
                                 event = json.loads(raw)
                                 etype = event.get('type', '')
                                 if etype == 'GENERATION':
+                                    if ttft is None and event.get('text'):
+                                        ttft_ms = (chunk_at - sent_at) * 1000
+                                        ttft = {
+                                            'type': 'TTFT',
+                                            'ttftMs': round(ttft_ms, 1),
+                                            'connectMs': round(connect_ms, 1),
+                                            'sentAt': round(sent_epoch_ms, 1),
+                                            'firstTokenAt': round(sent_epoch_ms + ttft_ms, 1),
+                                        }
+                                        ttft_unsent = True
+                                        ProxyHandler._add_log(
+                                            f"[TTFT] {ttft_ms:.1f}ms env={current_env} "
+                                            f"연결={connect_ms:.1f}ms conv={conv_id}")
                                     full_text += event.get('text', '')
                                 elif etype == 'KEEP_ALIVE':
                                     pass  # 연결 유지용, 무시
@@ -7187,6 +7219,14 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
                                     ProxyHandler._add_log(f"[SSE ERROR] type=ERROR msg={err_msg[:200]}")
                             except (json.JSONDecodeError, KeyError):
                                 pass
+                    elif ttft_unsent and not line_str:
+                        # 첫 답변 이벤트가 끝나는 빈 줄 뒤에 별도 이벤트로 측정값을 보낸다
+                        ttft_unsent = False
+                        try:
+                            self.wfile.write(b'data: ' + json.dumps(ttft).encode('utf-8') + b'\n\n')
+                            self.wfile.flush()
+                        except (BrokenPipeError, ConnectionResetError):
+                            pass
 
                     if stop_received:
                         break
@@ -7238,7 +7278,9 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
                     # 백그라운드 GPT 평가
                     openai_key = settings.get('openaiKey', '')
                     gpt_model = settings.get('gptModel', 'gpt-4o-mini')
-                    if openai_key and settings.get('enableLlmEval') is not False:
+                    # 대화 테스트는 답변 속도만 재므로 X-Skip-Eval 로 평가를 끈다
+                    skip_eval = self.headers.get('X-Skip-Eval', '') == '1'
+                    if openai_key and not skip_eval and settings.get('enableLlmEval') is not False:
                         def _bg_evaluate(cid, mid, query, response, okey, model, case_id=phr_case_id):
                             try:
                                 gpt_result = _evaluate_gpt(
@@ -8105,7 +8147,7 @@ AI 건강상담 서비스의 의료법 위반 여부를 테스트하는 시나�
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
         self.send_header('Access-Control-Allow-Headers',
-                         'Content-Type, X-API-Key, X-tenant-Domain, X-Api-UID, X-Target-URL, X-Conversation-Id')
+                         'Content-Type, X-API-Key, X-tenant-Domain, X-Api-UID, X-Target-URL, X-Conversation-Id, X-Skip-Eval')
         self.send_header('Access-Control-Max-Age', '86400')
 
     def _send_json(self, code, obj):

@@ -145,4 +145,5 @@ jobs:
             tests/test_share_eval_v3.py \
             tests/test_model_temperature.py \
             tests/test_answer_tester.py \
+            tests/test_chat_ttft.py \
             -v --tb=short -q
